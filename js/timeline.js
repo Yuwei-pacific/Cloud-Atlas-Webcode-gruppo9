@@ -201,18 +201,16 @@ d3.csv('./data/timelineCloudAtlus.csv').then((data => {
     titles: svg.selectAll(`.${ch.key}-Title`),
   }));
 
-  let timelineTops = [];
   let timelineTicking = false;
   let activeChapter = null;   // null = 尚未初始化，保证首帧一定会写一次
   let isSpread = null;
 
   function refreshTimelineTops() {
-    timelineTops = Array.from(document.querySelectorAll('.scrollSection'))
-      .map((section) => section.offsetTop);
+    CloudAtlasScenes.refresh();
   }
 
-  function getTop(index) {
-    return timelineTops[index] ?? Infinity;
+  function getTop(name) {
+    return CloudAtlasScenes.top(name);
   }
 
   function setSpread(spread) {
@@ -254,14 +252,21 @@ d3.csv('./data/timelineCloudAtlus.csv').then((data => {
     });
   }
 
+  // 六章各自的区间边界:第 i 章跨 CHAPTER_SCENES[i] ~ [i+1]
+  const CHAPTER_SCENES = [
+    'timeline-ch1', 'timeline-ch2', 'timeline-ch3',
+    'timeline-ch4', 'timeline-ch5', 'timeline-ch6',
+    'timeline-end',
+  ];
+
   function updateTimeline() {
     const scrollY = window.scrollY;
 
-    setSpread(scrollY >= getTop(4) && scrollY <= getTop(10));
+    setSpread(scrollY >= getTop('timeline-ch1') && scrollY <= getTop('timeline-end'));
 
     let next = -1;
     for (let index = 0; index < CHAPTERS.length; index += 1) {
-      if (scrollY >= getTop(4 + index) && scrollY <= getTop(5 + index)) {
+      if (scrollY >= getTop(CHAPTER_SCENES[index]) && scrollY <= getTop(CHAPTER_SCENES[index + 1])) {
         next = index;
         break;
       }
@@ -292,6 +297,11 @@ d3.csv('./data/timelineCloudAtlus.csv').then((data => {
   window.addEventListener('scroll', onTimelineScroll, { passive: true });
   window.addEventListener('resize', onTimelineResize, { passive: true });
   window.addEventListener('load', onTimelineResize);
+
+  // 章节导航跳转时需要同步把时间轴切到目标状态。
+  // 平时走 onTimelineScroll 的 rAF 节流会晚一帧，那一帧里过渡已经恢复，
+  // 图表就会在遮罩淡开后补播离场动画。
+  window.CloudAtlasTimeline = { update: updateTimeline };
 
   refreshTimelineTops();
   updateTimeline();

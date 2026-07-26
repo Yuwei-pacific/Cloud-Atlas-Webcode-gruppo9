@@ -55,12 +55,111 @@ div.videoBox {
   top: 0;
   left: 0;
   z-index: 0;
+  transition: opacity 900ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .videoBox video {
   height: 100%;
   width: 100%;
   object-fit: cover;
+}
+
+/* 跳转期间关掉所有图层过渡。
+   这些过渡(svgContainer 1s、扇形 .2s、插画 1s)是为"滚动时渐变"设计的，
+   放在瞬移上就变成了离场动画:遮罩 420ms 淡开时，时间轴还在回缩、还有一半不透明度，
+   于是会鬼畜地闪现一下。跳转时让状态在遮罩后面瞬间切完，淡开后看到的是已经稳定的画面。
+   :not(.jumpVeil) 把遮罩自己排除在外，否则它也不会淡开。 */
+.is-jumping :not(.jumpVeil) {
+  transition: none !important;
+}
+
+/* 跳转过场遮罩。z-index 15:盖住所有内容层(最高 3)，
+   但低于导航(20)——导航在过场期间保持可见，作为固定参照。 */
+.jumpVeil {
+  position: fixed;
+  inset: 0;
+  background-color: #15181E;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* 只在淡开阶段挂过渡，盖上的那一下是瞬间的 */
+.jumpVeil.fading {
+  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jumpVeil.fading {
+    transition-duration: 0.01ms;
+  }
+}
+
+/* 右侧圆点导航 */
+.sceneNav {
+  position: fixed;
+  right: clamp(20px, 2.4vw, 40px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2.2vh, 22px);
+  z-index: 20;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 700ms ease;
+}
+
+.sceneNav.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sceneNav-dot {
+  position: relative;
+  display: block;
+  width: 9px;
+  height: 9px;
+  border: 1px solid #F2E8CF;
+  border-radius: 50%;
+  background: transparent;
+  opacity: .45;
+  transition: opacity 300ms ease, background-color 300ms ease, transform 300ms ease;
+}
+
+.sceneNav-dot:hover,
+.sceneNav-dot:focus-visible {
+  opacity: 1;
+  transform: scale(1.25);
+}
+
+.sceneNav-dot.active {
+  opacity: 1;
+  background: #F2E8CF;
+}
+
+/* 名称默认隐藏，hover / 键盘聚焦时从右侧滑出 */
+.sceneNav-label {
+  position: absolute;
+  right: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%) translateX(6px);
+  white-space: nowrap;
+  font-family: helvetica;
+  font-size: 11px;
+  font-weight: 100;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: #F2E8CF;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease, transform 260ms ease;
+}
+
+.sceneNav-dot:hover .sceneNav-label,
+.sceneNav-dot:focus-visible .sceneNav-label {
+  opacity: .85;
+  transform: translateY(-50%) translateX(0);
 }
 
 /* 开场提示:视频停住等待时淡入 */
@@ -411,6 +510,15 @@ img.polimi-logo {
   width: 150px;
   height: 150px;
   color: #F2E8CF;
+}
+
+/* 段高从 700px 改成 100vh 之后，内容仍然从顶部起排，
+   下方留了一大片空。这里改成整段垂直居中。 */
+.finalPage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
 
 .finalPage p {

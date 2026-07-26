@@ -31,6 +31,31 @@
   </div>
 
   <div class="desktop-content">
+
+    <!-- 跳转过场遮罩:与背景同色，瞬移前盖上、落地后淡开。
+         credits / connections / evolution 是普通流内容，本身没有淡入过渡，
+         没有这层遮罩就是硬切。 -->
+    <div class="jumpVeil" id="jumpVeil" aria-hidden="true"></div>
+
+    <!-- 右侧圆点导航。开场锁定期间隐藏，解锁后淡入。 -->
+    <nav class="sceneNav" id="sceneNav" aria-label="Sections">
+      <a class="sceneNav-dot" href="#opening" data-scene-target="intro">
+        <span class="sceneNav-label">Opening</span>
+      </a>
+      <a class="sceneNav-dot" href="#timeline" data-scene-target="timeline-intro">
+        <span class="sceneNav-label">Film Timeline</span>
+      </a>
+      <a class="sceneNav-dot" href="#connections" data-scene-target="connections">
+        <span class="sceneNav-label">Connections</span>
+      </a>
+      <a class="sceneNav-dot" href="#evolution" data-scene-target="evolution">
+        <span class="sceneNav-label">Evolution</span>
+      </a>
+      <a class="sceneNav-dot" href="#credits" data-scene-target="credits">
+        <span class="sceneNav-label">Credits</span>
+      </a>
+    </nav>
+
     <div class="videoBox">
       <video autoplay id="myVideo" muted playsinline preload="auto">
         <source src="./img/CloudAtlas.mp4" type="video/mp4">
@@ -50,51 +75,51 @@
     </div>
 
     <!-- 0 -->
-    <div class="scrollSection">
+    <div class="scrollSection" id="opening" data-scene="intro">
     </div>
 
     <!-- 1 -->
-    <div class="scrollSection">
+    <div class="scrollSection" data-scene="synopsis-1">
     </div>
 
     <!-- 2 -->
-    <div class="scrollSection">
+    <div class="scrollSection" data-scene="synopsis-2">
     </div>
 
     <!-- 3 -->
-    <div class="scrollSection">
+    <div class="scrollSection" id="timeline" data-scene="timeline-intro">
     </div>
 
     <!-- 4 -->
-    <div class="scrollSection">
+    <div class="scrollSection" data-scene="timeline-ch1">
     </div>
 
     <!-- 5 -->
-    <div class="scrollSection">
+    <div class="scrollSection" data-scene="timeline-ch2">
     </div>
 
     <!-- 6 -->
-    <div class="scrollSection">
+    <div class="scrollSection" data-scene="timeline-ch3">
     </div>
 
     <!-- 7 -->
-    <div class="scrollSection">
+    <div class="scrollSection" data-scene="timeline-ch4">
     </div>
 
     <!-- 8 -->
-    <div class="scrollSection">
+    <div class="scrollSection" data-scene="timeline-ch5">
     </div>
 
     <!-- 9 -->
-    <div class="scrollSection">
+    <div class="scrollSection" data-scene="timeline-ch6">
     </div>
 
     <!-- 10 -->
-    <div class="scrollSection">
+    <div class="scrollSection" data-scene="timeline-end">
     </div>
 
     <!-- 11 -->
-    <div class="scrollSection nuvolaTitle">
+    <div class="scrollSection nuvolaTitle" id="connections" data-scene="connections">
       <h3>Characters' Connections</h3>
       <p>Scroll to unveil the ties between characters in each story, <br>as the imaginary thread waves them together
         across
@@ -112,7 +137,7 @@
 
     </div>
     <!-- 12 -->
-    <div class="scrollSection nuvolaTitle">
+    <div class="scrollSection nuvolaTitle" id="evolution" data-scene="evolution">
       <h3>Characters' Evolution</h3>
       <p>The main actors' portrayal of multiple roles in the film <br>
         highlights the theme of reincarnation <br>and the interconnectedness of individuals across time and space. <br>
@@ -126,51 +151,51 @@
   </div> -->
 
     <!-- 13 -->
-    <div class="scrollSection">
+    <div class="scrollSection" data-scene="evolution-1">
     </div>
 
     <!-- 14 -->
-    <div class="scrollSection">
+    <div class="scrollSection" data-scene="evolution-2">
     </div>
 
     <!-- 15 -->
-    <div class="scrollSection">
+    <div class="scrollSection" data-scene="evolution-3">
     </div>
 
     <!-- 16 -->
-    <div class="scrollSection">
+    <div class="scrollSection" data-scene="evolution-4">
     </div>
 
     <!-- 17 -->
-    <div class="scrollSection">
+    <div class="scrollSection" data-scene="evolution-5">
     </div>
 
     <!-- 18 -->
-    <div class="scrollSection">
+    <div class="scrollSection" data-scene="evolution-6">
     </div>
 
     <!-- 19 -->
-    <div class="scrollSection">
+    <div class="scrollSection" data-scene="evolution-7">
     </div>
 
     <!-- 20 -->
-    <div class="scrollSection">
+    <div class="scrollSection" data-scene="evolution-8">
     </div>
 
     <!-- 21 -->
-    <div class="scrollSection">
+    <div class="scrollSection" data-scene="evolution-9">
     </div>
 
     <!-- 22 -->
-    <div class="scrollSection">
+    <div class="scrollSection" data-scene="evolution-10">
     </div>
 
     <!-- 23 -->
-    <div class="scrollSection">
+    <div class="scrollSection" data-scene="evolution-end">
     </div>
 
     <!-- 23 -->
-    <div class="scrollSection finalPage">
+    <div class="scrollSection finalPage" id="credits" data-scene="credits">
       <img class="polimi-logo" src="./img/polimi-logo.svg" alt="">
       <p>Design della Comunicazione <br>
         Laboratorio di Computer Grafica C2 <br>
@@ -257,6 +282,7 @@
 
 
 
+    <script src="./js/scenes.js"></script>
     <script src="./js/timeline.js"></script>
     <script src="./js/CloudAtlus.js"></script>
     <!-- <script src="./fonts/imfeel.ttf"></script> -->

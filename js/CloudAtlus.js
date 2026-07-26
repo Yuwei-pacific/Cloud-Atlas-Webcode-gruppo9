@@ -11,29 +11,42 @@ const video = document.getElementById('myVideo');
 const timeLineSpiega = document.querySelector('.timeLine-Spiega')
 const part2Images = document.querySelectorAll('.part2 img');
 const btnNuvola = document.querySelector('#nuvolaButton');
+const sceneNav = document.querySelector('#sceneNav');
+const sceneNavDots = Array.from(document.querySelectorAll('.sceneNav-dot'));
+const jumpVeil = document.querySelector('#jumpVeil');
+const desktopContent = document.querySelector('.desktop-content');
 
-let sectionTops = [];
+const JUMP_VEIL_FADE_MS = 420;   // 与 CSS .jumpVeil.fading 的过渡时长一致
+const JUMP_VEIL_TOTAL_MS = JUMP_VEIL_FADE_MS + 280;
+
+let jumpVeilTimer = 0;
+let jumpVeilResetTimer = 0;
 let latestScrollY = 0;
 let ticking = false;
 let scrollEffectsEnabled = false;
 let textIndex = 0;
 
+// 位置查询统一走 scenes.js，按 data-scene 名字而不是位置序号
 function cacheSectionTops() {
-  sectionTops = sections.map((section) => section.offsetTop);
+  CloudAtlasScenes.refresh();
 }
 
-function getSectionTop(index) {
-  return sectionTops[index] ?? 0;
+function sceneTop(name) {
+  return CloudAtlasScenes.top(name);
 }
 
 
 
 window.onload = function () {
-  window.scrollTo({ top: 0, behavior: 'instant' });
   part1Svg.classList.remove('visible')
   timelineTitle.classList.remove('visible')
   timeLineSpiega.classList.remove('visible')
   cacheSectionTops();
+
+  // 带 #timeline 之类的 hash 进站时直达该章节，否则回到顶部
+  if (!jumpToHash(window.location.hash)) {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
 };
 
 everyThing.classList.remove('visible');
@@ -135,10 +148,22 @@ function finishOpening() {
   video.removeEventListener('timeupdate', onOpeningTimeUpdate);
   setOpeningHint(false);
 
+  // 走兜底(超时 / 播放被拒 / error)进来时，视频可能还停在开场标题那一帧——
+  // 那是整段视频最亮的一帧，会和随后淡入的 FUTURE. PRESENT. PAST. 直接叠在一起。
+  // 推到片尾帧，让视觉状态和正常播完时一致(片尾帧亮度已接近背景色)。
+  video.pause();
+
+  // 开场结束 = 视频退场。原来它一直留到 scrollY 到达 timeline-intro(2700)，
+  // 于是整段简介文字都压在视频末帧上——末帧并不是纯背景色，有几道亮光带。
+  // 这里直接淡出，之后不再出现(updatePart2 不再管它)。
+  videoBox.style.opacity = '0';
+
   document.body.style.overflow = '';
   scrollEffectsEnabled = true;
   cacheSectionTops();
+  latestScrollY = window.scrollY;
   handleScroll();
+  sceneNav?.classList.add('visible');
 }
 
 document.body.style.overflow = 'hidden';
@@ -173,20 +198,20 @@ function updateOpacity(scrollY) {
 
   // console.log(scrollY);
   // Check scroll position for opacity
-  const section0 = getSectionTop(0);
-  const section1 = getSectionTop(1);
-  const section2 = getSectionTop(2);
-  const section3 = getSectionTop(3);
-  const section10 = getSectionTop(10);
+  const intro = sceneTop('intro');
+  const synopsis1 = sceneTop('synopsis-1');
+  const synopsis2 = sceneTop('synopsis-2');
+  const timelineStart = sceneTop('timeline-intro');
+  const timelineEnd = sceneTop('timeline-end');
 
-  everyThing.classList.toggle('visible', scrollY >= section0 && scrollY < section3 - 15);
-  future.classList.toggle('visible', scrollY >= section0 && scrollY < section3 - 15);
-  textSlider.classList.toggle('visible', scrollY >= section0 && scrollY < section3 - 15);
+  everyThing.classList.toggle('visible', scrollY >= intro && scrollY < timelineStart - 15);
+  future.classList.toggle('visible', scrollY >= intro && scrollY < timelineStart - 15);
+  textSlider.classList.toggle('visible', scrollY >= intro && scrollY < timelineStart - 15);
 
   // Check scroll position for text animation
-  if (scrollY >= section2 && scrollY <= section3) {
+  if (scrollY >= synopsis2 && scrollY <= timelineStart) {
     textIndex = 2;
-  } else if (scrollY >= section1 && scrollY <= section2) {
+  } else if (scrollY >= synopsis1 && scrollY <= synopsis2) {
     textIndex = 1;
   } else {
     textIndex = 0;
@@ -197,26 +222,30 @@ function updateOpacity(scrollY) {
 
 
   // Check scroll position for part1Svg
-  part1Svg.classList.toggle('visible', scrollY >= section3 && scrollY <= section10 + 200)
-  timelineTitle.classList.toggle('visible', scrollY >= section3 && scrollY <= section10 + 200)
-  timeLineSpiega.classList.toggle('visible', scrollY >= section3 && scrollY <= section10 + 100)
+  part1Svg.classList.toggle('visible', scrollY >= timelineStart && scrollY <= timelineEnd + 200)
+  timelineTitle.classList.toggle('visible', scrollY >= timelineStart && scrollY <= timelineEnd + 200)
+  timeLineSpiega.classList.toggle('visible', scrollY >= timelineStart && scrollY <= timelineEnd + 100)
 }
 
+// 十张插画的区间边界:第 i 张跨 EVOLUTION_SCENES[i] ~ [i+1]
+const EVOLUTION_SCENES = [
+  'evolution-1', 'evolution-2', 'evolution-3', 'evolution-4', 'evolution-5',
+  'evolution-6', 'evolution-7', 'evolution-8', 'evolution-9', 'evolution-10',
+  'evolution-end',
+];
+
 function updatePart2(scrollY) {
-  if (scrollY >= getSectionTop(3)) {
-    videoBox.style.opacity = 0
-  } else {
-    videoBox.style.opacity = 1
-  }
+  // 视频的显隐已经交给开场逻辑(finishOpening 时一次性淡出)，
+  // 这里不再按滚动位置反复把它设回 opacity 1。
 
   // 旧值 +700 / -710 是按 700px 的段高手调的。段高现在是 100vh,
-  // 换成视口相对量:nuvola 图的可视区间 = 第 11 段之后一屏 ~ 第 12 段之前一屏。
+  // 换成视口相对量:nuvola 图的可视区间 = connections 之后一屏 ~ evolution 之前一屏。
   const viewportH = window.innerHeight;
 
   if (btnNuvola) {
     btnNuvola.classList.toggle(
       'visible',
-      scrollY >= getSectionTop(11) + viewportH && scrollY <= getSectionTop(12) - viewportH
+      scrollY >= sceneTop('connections') + viewportH && scrollY <= sceneTop('evolution') - viewportH
     )
   }
 
@@ -224,14 +253,15 @@ function updatePart2(scrollY) {
     return;
   }
 
-  // 原来是 10 段手写的 else-if,区间完全规律(第 i 张对应第 13+i 段),
-  // 这里收成循环,顺便去掉写死的 600px 提前量。
+  // 原来是 10 段手写的 else-if,区间完全规律,这里收成循环。
   const firstImageLead = viewportH * 0.85;
   let activeIndex = -1;
 
   for (let i = 0; i < part2Images.length; i++) {
-    const start = i === 0 ? getSectionTop(13) - firstImageLead : getSectionTop(13 + i);
-    const end = getSectionTop(14 + i);
+    const start = i === 0
+      ? sceneTop(EVOLUTION_SCENES[0]) - firstImageLead
+      : sceneTop(EVOLUTION_SCENES[i]);
+    const end = sceneTop(EVOLUTION_SCENES[i + 1]);
 
     if (scrollY >= start && scrollY <= end) {
       activeIndex = i;
@@ -244,6 +274,124 @@ function updatePart2(scrollY) {
   }
 }
 
+// ============================ 章节导航 ============================
+// 跳转刻意用 behavior:'instant'。这个站有约 24000px 的滚动行程，
+// 平滑滚过去会依次触发中间六个时间轴章节和十张插画的显隐，闪成一片。
+// 瞬移到位后，目标图层靠既有的 CSS opacity 过渡自然淡入。
+
+// 落地过场。瞬移本身没有中间态，但目标如果是 credits / connections /
+// evolution 这类普通流内容，它们没有自己的 opacity 过渡，硬切会很突兀。
+// 用一层同色遮罩统一处理:瞬移前盖上，落地后淡开。
+// 盖上遮罩，并关掉所有图层过渡，让接下来的状态切换是瞬时的
+function beginJump() {
+  if (!jumpVeil || !scrollEffectsEnabled) {
+    return false;
+  }
+
+  window.clearTimeout(jumpVeilTimer);
+  window.clearTimeout(jumpVeilResetTimer);
+
+  desktopContent?.classList.add('is-jumping');
+  jumpVeil.classList.remove('fading');
+  jumpVeil.style.opacity = '1';
+
+  return true;
+}
+
+// 恢复过渡并把遮罩淡开
+function endJump() {
+  if (!jumpVeil) {
+    return;
+  }
+
+  // 用 setTimeout 而不是 rAF:后台标签页里 rAF 不触发。
+  // 这一小段延迟只是给遮罩一次绘制机会，状态切换本身已经同步做完了。
+  jumpVeilTimer = window.setTimeout(() => {
+    desktopContent?.classList.remove('is-jumping');
+    jumpVeil.classList.add('fading');
+    jumpVeil.style.opacity = '0';
+  }, 32);
+
+  // 兜底:CSS 过渡在标签页不渲染时不会推进，遮罩会卡在不透明状态把整页盖黑。
+  // 到时间一律摘掉过渡并强制归零，保证它绝不可能停在中间。
+  jumpVeilResetTimer = window.setTimeout(() => {
+    desktopContent?.classList.remove('is-jumping');
+    jumpVeil.classList.remove('fading');
+    jumpVeil.style.opacity = '0';
+  }, JUMP_VEIL_TOTAL_MS);
+}
+
+function jumpToScene(name, updateHash) {
+  if (!CloudAtlasScenes.has(name)) {
+    return false;
+  }
+
+  const veiled = beginJump();
+
+  window.scrollTo({ top: CloudAtlasScenes.top(name), behavior: 'instant' });
+  latestScrollY = window.scrollY;
+  handleScroll();
+  // 时间轴平时靠自己的 rAF 更新，会晚一帧;这里同步切，
+  // 保证遮罩淡开时它已经是目标状态，不会补播离场动画。
+  window.CloudAtlasTimeline?.update();
+  updateSceneNav(latestScrollY);
+
+  if (veiled) {
+    endJump();
+  }
+
+  if (updateHash) {
+    const dot = sceneNavDots.find((item) => item.dataset.sceneTarget === name);
+
+    if (dot) {
+      history.replaceState(null, '', dot.getAttribute('href'));
+    }
+  }
+
+  return true;
+}
+
+// 进站时 URL 上带 #timeline 之类则直达
+function jumpToHash(hash) {
+  if (!hash || hash.length < 2) {
+    return false;
+  }
+
+  const dot = sceneNavDots.find((item) => item.getAttribute('href') === hash);
+
+  return dot ? jumpToScene(dot.dataset.sceneTarget, false) : false;
+}
+
+function updateSceneNav(scrollY) {
+  if (!sceneNavDots.length) {
+    return;
+  }
+
+  // 找到当前滚动位置之前最后一个导航目标
+  let activeIndex = 0;
+
+  sceneNavDots.forEach((dot, index) => {
+    if (scrollY >= CloudAtlasScenes.top(dot.dataset.sceneTarget) - 2) {
+      activeIndex = index;
+    }
+  });
+
+  sceneNavDots.forEach((dot, index) => {
+    dot.classList.toggle('active', index === activeIndex);
+  });
+}
+
+sceneNavDots.forEach((dot) => {
+  dot.addEventListener('click', (event) => {
+    event.preventDefault();
+    jumpToScene(dot.dataset.sceneTarget, true);
+  });
+});
+
+window.addEventListener('hashchange', () => {
+  jumpToHash(window.location.hash);
+});
+
 function handleScroll() {
   if (!scrollEffectsEnabled) {
     return;
@@ -251,6 +399,7 @@ function handleScroll() {
 
   updateOpacity(latestScrollY);
   updatePart2(latestScrollY);
+  updateSceneNav(latestScrollY);
 }
 
 function onScroll() {
