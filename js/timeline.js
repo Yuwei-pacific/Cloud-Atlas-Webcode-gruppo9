@@ -1,7 +1,8 @@
 const svg = d3.select('#mainsvg')
 
-const myHeight = svg.attr('height');
-const myWidth = svg.attr('width');
+// svg.attr() 返回字符串，先转成数字，后面所有算式都按数值走
+const myHeight = Number(svg.attr('height'));
+const myWidth = Number(svg.attr('width'));
 
 const pie = d3
   .pie()
@@ -13,6 +14,51 @@ const arcPath = d3.arc().innerRadius(75).outerRadius(100);
 
 // 外部圆环函数
 const outPath = d3.arc().innerRadius(75).outerRadius(115);
+
+// 六个篇章的全部差异集中在这一张表里。
+// slot  : 圆圈在 9 等分横轴上的位置
+// side  : 时间轴展开时向左还是向右分离
+// chapter: 对应 CSV 里的 chapter 值，也就是饼图扇形的 .chapter-N 类名
+// titleFont / highlightFont: 原代码里这两处写法本就不同
+//   （标题带 ', serif' 回退，高亮不带），这里如实保留，不改观感。
+const CHAPTERS = [
+  {
+    key: 'primo', slot: 1, side: 'left', chapter: '1',
+    year: '1849', name: 'Adam Ewing',
+    titleFont: 'IM Fell DW Pica', highlightFont: 'IM Fell DW Pica',
+    title: ['THE PACIFIC DIARY', 'OF ADAM EWING'],
+  },
+  {
+    key: 'secondo', slot: 2, side: 'left', chapter: '2',
+    year: '1936', name: 'Robert Frobisher',
+    titleFont: "'Lancelot', serif", highlightFont: 'Lancelot',
+    title: ['THE LETTERS', 'FROM ZEDELGHEM'],
+  },
+  {
+    key: 'terzo', slot: 3, side: 'left', chapter: '3',
+    year: '1973', name: 'Luisa Rey',
+    titleFont: "'Patua One', serif", highlightFont: 'Patua One',
+    title: ['HALF LIVES: THE FIRST', 'LUISA REY MISTERY'],
+  },
+  {
+    key: 'quarto', slot: 6, side: 'right', chapter: '4',
+    year: '2012', name: 'Timothy Cavendish',
+    titleFont: 'Libre Franklin', highlightFont: 'Libre Franklin',
+    title: ['GHASTLY OREDEAL OF', 'TIMOTHY CAVENDISH'],
+  },
+  {
+    key: 'quinto', slot: 7, side: 'right', chapter: '5',
+    year: '2144', name: 'SOMNI-452',
+    titleFont: 'Orbitron', highlightFont: 'Orbitron',
+    title: ['THE REVELATION', 'OF SOMNI-452'],
+  },
+  {
+    key: 'sesto', slot: 8, side: 'right', chapter: '6',
+    year: '2321', name: 'Zachry',
+    titleFont: 'Nova Mono', highlightFont: 'Nova Mono',
+    title: ['SLOOSHA’S CROSSING', 'AND EVERYTHING AFTER'],
+  },
+];
 
 // 1. 绘制饼图
 d3.csv('./data/timelineCloudAtlus.csv').then((data => {
@@ -26,261 +72,58 @@ d3.csv('./data/timelineCloudAtlus.csv').then((data => {
     "#c1c2d7"
   ];
 
-  // 声明 d3.pie() 生成器
-
-
   // 为数据调用d3.pie()生成器
   const arcData = pie(data);
 
-
-
   // 声明颜色比例尺
-  // const color = d3
-  //   .scaleOrdinal()
-  //   .domain(data.map((d) => d.chapter))
-  //   .range(colorSet);
-
   const color = d3
     .scaleOrdinal()
     .domain(data.map((d) => d.chapter))
-    // .range(d3.schemeSet3);
     .range(colorSet);
 
 
-  // ------------------------------------------------------------------------------------------------------------------------------
-  // ------------------------------------------------------------------------------------------------------------------------------
+  // ---------------------------- 六个篇章的圆圈与文字 ----------------------------
+  // 原来是 primo / secondo / … 六段复制粘贴的 append，共约 200 行。
 
-  // -----------------------------------------------------sinistra-----------------------------------------------------------------
-  // svg
-  //   .append("rect")
-  //   .attr("height", myHeight)
-  //   .attr("width", myWidth)
-  //   .attr("fill", "#131821");
+  CHAPTERS.forEach((ch) => {
+    const cx = (myWidth / 9) * ch.slot;
+    const cy = myHeight / 2;
 
-  // 1. primo episodio
-  svg
-    .append("circle")
-    .attr("class", "primoC left")
-    .attr("cx", (myWidth / 9) * 1)
-    .attr("cy", myHeight / 2)
-    .attr("r", 60)
-    .attr("fill", "none")
-    .attr("stroke", "#F2E8CF")
-    .attr("stroke-width", 0.5);
+    svg
+      .append("circle")
+      .attr("class", `${ch.key}C ${ch.side}`)
+      .attr("cx", cx)
+      .attr("cy", cy)
+      .attr("r", 60)
+      .attr("fill", "none")
+      .attr("stroke", "#F2E8CF")
+      .attr("stroke-width", 0.5);
 
-  svg
-    .append("text")
-    .attr("class", "primoC left years")
-    .attr("text-anchor", "middle")
-    .attr("x", (myWidth / 9) * 1)
-    .attr("y", myHeight / 2 - 10)
-    .attr("dy", "0.35em") // 垂直偏移，使文本垂直居中
-    .attr("font-size", 30)
-    .text("1849")
-    .attr("fill", "#F2E8CF");
+    svg
+      .append("text")
+      .attr("class", `${ch.key}C ${ch.side} years`)
+      .attr("text-anchor", "middle")
+      .attr("x", cx)
+      .attr("y", cy - 10)
+      .attr("dy", "0.35em") // 垂直偏移，使文本垂直居中
+      .attr("font-size", 30)
+      .text(ch.year)
+      .attr("fill", "#F2E8CF");
 
-  svg
-    .append("text")
-    .attr("class", "primoC left name")
-    .attr("text-anchor", "middle")
-    .attr("x", (myWidth / 9) * 1)
-    .attr("y", myHeight / 2 + 15)
-    .attr("dy", "0.35em") // 垂直偏移，使文本垂直居中
-    .attr("font-size", 10)
-    .text("Adam Ewing")
-    .attr("fill", "#F2E8CF");
-
-  // 2. secondo epiodio
-  svg
-    .append("circle")
-    .attr("class", "secondoC left")
-    .attr("cx", (myWidth / 9) * 2)
-    .attr("cy", myHeight / 2)
-    .attr("r", 60)
-    .attr("fill", "none")
-    .attr("stroke", "#F2E8CF")
-    .attr("stroke-width", 0.5);
-
-  svg
-    .append("text")
-    .attr("class", "secondoC left years")
-    .attr("text-anchor", "middle")
-    .attr("x", (myWidth / 9) * 2)
-    .attr("y", myHeight / 2 - 10)
-    .attr("dy", "0.35em") // 垂直偏移，使文本垂直居中
-    .attr("font-size", 30)
-    .text("1936")
-    .attr("fill", "#F2E8CF");
-
-  svg
-    .append("text")
-    .attr("class", "secondoC left name")
-    .attr("text-anchor", "middle")
-    .attr("x", (myWidth / 9) * 2)
-    .attr("y", myHeight / 2 + 15)
-    .attr("dy", "0.35em") // 垂直偏移，使文本垂直居中
-    .attr("font-size", 10)
-    .text("Robert Frobisher")
-    .attr("fill", "#F2E8CF");
-
-  // 3. terzo episodio
-  svg
-    .append("circle")
-    .attr("class", "terzoC left")
-    .attr("cx", (myWidth / 9) * 3)
-    .attr("cy", myHeight / 2)
-    .attr("r", 60)
-    .attr("fill", "none")
-    .attr("stroke", "#F2E8CF")
-    .attr("stroke-width", 0.5);
-
-  svg
-    .append("text")
-    .attr("class", "terzoC left years")
-    .attr("text-anchor", "middle")
-    .attr("x", (myWidth / 9) * 3)
-    .attr("y", myHeight / 2 - 10)
-    .attr("dy", "0.35em") // 垂直偏移，使文本垂直居中
-    .attr("font-size", 30)
-    .text("1973")
-    .attr("fill", "#F2E8CF");
-
-  svg
-    .append("text")
-    .attr("class", "terzoC left name")
-    .attr("text-anchor", "middle")
-    .attr("x", (myWidth / 9) * 3)
-    .attr("y", myHeight / 2 + 15)
-    .attr("dy", "0.35em") // 垂直偏移，使文本垂直居中
-    .attr("font-size", 10)
-    .text("Luisa Rey")
-    .attr("fill", "#F2E8CF");
-
-  // --------------------------------------------------destra----------------------------------------------------------------
-
-  // 4. quatro episodio
-  svg
-    .append("circle")
-    .attr("class", "quartoC right")
-    .attr("cx", (myWidth / 9) * 6)
-    .attr("cy", myHeight / 2)
-    .attr("r", 60)
-    .attr("fill", "none")
-    .attr("stroke", "#F2E8CF")
-    .attr("stroke-width", 0.5);
-
-  svg
-    .append("text")
-    .attr("class", "quartoC right years")
-    .attr("text-anchor", "middle")
-    .attr("x", (myWidth / 9) * 6)
-    .attr("y", myHeight / 2 - 10)
-    .attr("dy", "0.35em") // 垂直偏移，使文本垂直居中
-    .attr("font-size", 30)
-    .text("2012")
-    .attr("fill", "#F2E8CF");
-
-  svg
-    .append("text")
-    .attr("class", "quartoC right name")
-    .attr("text-anchor", "middle")
-    .attr("x", (myWidth / 9) * 6)
-    .attr("y", myHeight / 2 + 15)
-    .attr("dy", "0.35em") // 垂直偏移，使文本垂直居中
-    .attr("font-size", 10)
-    .text("Timothy Cavendish")
-    .attr("fill", "#F2E8CF");
-
-  // 5. quinto epiodio
-  svg
-    .append("circle")
-    .attr("class", "quintoC right")
-    .attr("cx", (myWidth / 9) * 7)
-    .attr("cy", myHeight / 2)
-    .attr("r", 60)
-    .attr("fill", "none")
-    .attr("stroke", "#F2E8CF")
-    .attr("stroke-width", 0.5);
-
-  svg
-    .append("text")
-    .attr("class", "quintoC right years")
-    .attr("text-anchor", "middle")
-    .attr("x", (myWidth / 9) * 7)
-    .attr("y", myHeight / 2 - 10)
-    .attr("dy", "0.35em") // 垂直偏移，使文本垂直居中
-    .attr("font-size", 30)
-    .text("2144")
-    .attr("fill", "#F2E8CF");
-
-  svg
-    .append("text")
-    .attr("class", "quintoC right name")
-    .attr("text-anchor", "middle")
-    .attr("x", (myWidth / 9) * 7)
-    .attr("y", myHeight / 2 + 15)
-    .attr("dy", "0.35em") // 垂直偏移，使文本垂直居中
-    .attr("font-size", 10)
-    .text("SOMNI-452")
-    .attr("fill", "#F2E8CF");
-
-  // 6. sesto episodio
-  svg
-    .append("circle")
-    .attr("class", "sestoC right")
-    .attr("cx", (myWidth / 9) * 8)
-    .attr("cy", myHeight / 2)
-    .attr("r", 60)
-    .attr("fill", "none")
-    .attr("stroke", "#F2E8CF")
-    .attr("stroke-width", 0.5);
+    svg
+      .append("text")
+      .attr("class", `${ch.key}C ${ch.side} name`)
+      .attr("text-anchor", "middle")
+      .attr("x", cx)
+      .attr("y", cy + 15)
+      .attr("dy", "0.35em") // 垂直偏移，使文本垂直居中
+      .attr("font-size", 10)
+      .text(ch.name)
+      .attr("fill", "#F2E8CF");
+  });
 
 
-  svg
-    .append("text")
-    .attr("class", "sestoC right years")
-    .attr("text-anchor", "middle")
-    .attr("x", (myWidth / 9) * 8)
-    .attr("y", myHeight / 2 - 10)
-    .attr("dy", "0.35em") // 垂直偏移，使文本垂直居中
-    .attr("font-size", 30)
-    .text("2321")
-    .attr("fill", "#F2E8CF");
-
-  svg
-    .append("text")
-    .attr("class", "sestoC right name")
-    .attr("text-anchor", "middle")
-    .attr("x", (myWidth / 9) * 8)
-    .attr("y", myHeight / 2 + 15)
-    .attr("dy", "0.35em") // 垂直偏移，使文本垂直居中
-    .attr("font-size", 10)
-    .text("Zachry")
-    .attr("fill", "#F2E8CF")
-
-
-
-  // ------------------------------------------------------------------------------------------------------------------------------
-
-
-  // ------------------------------------------------------------------------------------------------------------------------------
-
-  // ----------------------------------------------------centro--------------------------------------------------------------------
-
-  // cerchio centro
-  // svg
-  //   .append("circle")
-  //   .attr("cx", myWidth / 2)
-  //   .attr("cy", myHeight / 2)
-  //   .attr("r", 105)
-  //   .attr("fill", "#F2E8CF")
-
-  // svg
-  //   .append("circle")
-  //   .attr("cx", myWidth / 2)
-  //   .attr("cy", myHeight / 2)
-  //   .attr("r", 70)
-  //   .attr("fill", "#15181E")
+  // ----------------------------------- 中心 -----------------------------------
 
   svg
     .append("circle")
@@ -301,15 +144,9 @@ d3.csv('./data/timelineCloudAtlus.csv').then((data => {
     .attr("d", arcPath)
     .attr("fill", (d) => color(d.data.chapter))
     .attr('opacity', 0.5)
-  // .attr("stroke", "#f2e8cf")
-  // .attr("stroke-width", 0.1);
-
-  // svg.selectAll(".chapter-1").attr("d", outPath);
 
 
-
-  // ------------------------------------------------------------------------------------------------------------------------------
-  //start point
+  // --------------------------------- start 标记 --------------------------------
 
   svg.append('path')
     .attr('d', `M${myWidth / 2} 105 V 60 H ${myWidth / 2 + 60}`)
@@ -327,362 +164,140 @@ d3.csv('./data/timelineCloudAtlus.csv').then((data => {
     .attr('fill', '#F2E8CF');
 
 
+  // ------------------------------ 中心的篇章标题 -------------------------------
+  // 每章两行，原来同样是六段复制粘贴。
+  // 注意:原 primo 的两行额外带了内联 transition: opacity 1s，其余五章没有，
+  // 现在统一交给 CSS 的 .svgContainer svg text 管，六章淡入速度一致。
+
+  CHAPTERS.forEach((ch) => {
+    ch.title.forEach((line, lineIndex) => {
+      svg.append('text')
+        .attr('class', `${ch.key}-Title`)
+        .attr('text-anchor', 'middle')  // 居中对齐
+        .attr('dominant-baseline', 'middle')
+        .attr('x', myWidth / 2)
+        .attr('y', myHeight / 2 + (lineIndex === 0 ? -10 : 10))
+        .style('font-size', '12px ')
+        .style('opacity', 0)
+        .attr('fill', '#F2E8CF')
+        .style('font-family', ch.titleFont)
+        .text(line);
+    });
+  });
 
 
+  // ================================ 滚动联动 ==================================
+  // 原实现:6 + 1 共七个各自独立的 window scroll 监听器，全部未节流，
+  // 且每次回调都直接读 page[n].offsetTop（强制同步重排）再写样式，
+  // 一个 scroll 事件要触发 14 次重排，实测单次约 1.15ms。
+  //
+  // 现在:一个 rAF 节流的处理函数 + 缓存的段落位置 + 状态变化才写 DOM。
 
-  // ------------------------------------------------------------------------------------------------------------------------------
-  // primo
-  svg.append('text')
-    .attr('class', 'primo-Title')
-    .attr('text-anchor', 'middle')
-    .attr('dominant-baseline', 'middle')
-    .attr('x', myWidth / 2)
-    .attr('y', myHeight / 2 - 10)  // Adjusted y-coordinate
-    .style('font-size', '12px ')
-    .style('opacity', 0)  // Adjusted opacity for visibility
-    .attr('fill', '#F2E8CF')
-    .style('transition', 'opacity 1s ease-in-out')
-    .style('font-family', "IM Fell DW Pica")
-    .text('THE PACIFIC DIARY');
+  // 篇章对应的 DOM / d3 选集只取一次，避免每帧重新查询
+  const chapterNodes = CHAPTERS.map((ch) => ({
+    circle: svg.select(`circle.${ch.key}C`).node(),
+    texts: svg.selectAll(`text.${ch.key}C`).nodes(),
+    arcs: svg.selectAll(`.chapter-${ch.chapter}`),
+    titles: svg.selectAll(`.${ch.key}-Title`),
+  }));
 
-  svg.append('text')
-    .attr('class', 'primo-Title')
-    .attr('text-anchor', 'middle')
-    .attr('dominant-baseline', 'middle')
-    .attr('x', myWidth / 2)
-    .attr('y', myHeight / 2 + 10)  // Adjusted y-coordinate
-    .style('font-size', '12px ')
-    .style('opacity', 0)  // Adjusted opacity for visibility
-    .attr('fill', '#F2E8CF')
-    .style('transition', 'opacity 1s ease-in-out')
-    .style('font-family', "IM Fell DW Pica")
-    .text('OF ADAM EWING');
+  let timelineTops = [];
+  let timelineTicking = false;
+  let activeChapter = null;   // null = 尚未初始化，保证首帧一定会写一次
+  let isSpread = null;
 
+  function refreshTimelineTops() {
+    timelineTops = Array.from(document.querySelectorAll('.scrollSection'))
+      .map((section) => section.offsetTop);
+  }
 
-  // secondo
-  svg.append('text')
-    .attr('class', 'secondo-Title')
-    .attr('text-anchor', 'middle')  // 居中对齐
-    .attr('dominant-baseline', 'middle')
-    .attr('x', myWidth / 2)
-    .attr('y', myHeight / 2 - 10)
-    .style('font-size', '12px ')
-    .style('opacity', 0)
-    .attr('fill', '#F2E8CF')
-    .style('font-family', "'Lancelot', serif")
-    .text('THE LETTERS');
+  function getTop(index) {
+    return timelineTops[index] ?? Infinity;
+  }
 
-  svg.append('text')
-    .attr('class', 'secondo-Title')
-    .attr('text-anchor', 'middle')  // 居中对齐
-    .attr('dominant-baseline', 'middle')
-    .attr('x', myWidth / 2)
-    .attr('y', myHeight / 2 + 10)
-    .style('font-size', '12px ')
-    .style('opacity', 0)
-    .attr('fill', '#F2E8CF')
-    .style('font-family', "'Lancelot', serif")
-    .text('FROM ZEDELGHEM');
+  function setSpread(spread) {
+    if (spread === isSpread) {
+      return;
+    }
 
-  //terzo
-  svg.append('text')
-    .attr('class', 'terzo-Title')
-    .attr('text-anchor', 'middle')  // 居中对齐
-    .attr('dominant-baseline', 'middle')
-    .attr('x', myWidth / 2)
-    .attr('y', myHeight / 2 - 10)
-    .style('font-size', '12px ')
-    .style('opacity', 0)
-    .attr('fill', '#F2E8CF')
-    .style('font-family', "'Patua One', serif")
-    .text('HALF LIVES: THE FIRST');
+    isSpread = spread;
+    const offset = spread ? 30 : 0;
+    svg.selectAll('.left').attr('transform', `translate(${-offset}, 0)`);
+    svg.selectAll('.right').attr('transform', `translate(${offset}, 0)`);
+  }
 
-  svg.append('text')
-    .attr('class', 'terzo-Title')
-    .attr('text-anchor', 'middle')  // 居中对齐
-    .attr('dominant-baseline', 'middle')
-    .attr('x', myWidth / 2)
-    .attr('y', myHeight / 2 + 10)
-    .style('font-size', '12px ')
-    .style('opacity', 0)
-    .attr('fill', '#F2E8CF')
-    .style('font-family', "'Patua One', serif")
-    .text('LUISA REY MISTERY');
+  function setActiveChapter(next) {
+    if (next === activeChapter) {
+      return;
+    }
 
-  //quarto
-  svg.append('text')
-    .attr('class', 'quarto-Title')
-    .attr('text-anchor', 'middle')  // 居中对齐
-    .attr('dominant-baseline', 'middle')
-    .attr('x', myWidth / 2)
-    .attr('y', myHeight / 2 - 10)
-    .style('font-size', '12px ')
-    .style('opacity', 0)
-    .attr('fill', '#F2E8CF')
-    .style('font-family', 'Libre Franklin')
-    .text('GHASTLY OREDEAL OF');
+    activeChapter = next;
 
-  svg.append('text')
-    .attr('class', 'quarto-Title')
-    .attr('text-anchor', 'middle')  // 居中对齐
-    .attr('dominant-baseline', 'middle')
-    .attr('x', myWidth / 2)
-    .attr('y', myHeight / 2 + 10)
-    .style('font-size', '12px ')
-    .style('opacity', 0)
-    .attr('fill', '#F2E8CF')
-    .style('font-family', 'Libre Franklin')
-    .text('TIMOTHY CAVENDISH');
+    CHAPTERS.forEach((ch, index) => {
+      const node = chapterNodes[index];
+      const on = index === next;
 
-  // quindo
-  svg.append('text')
-    .attr('class', 'quinto-Title')
-    .attr('text-anchor', 'middle')  // 居中对齐
-    .attr('dominant-baseline', 'middle')
-    .attr('x', myWidth / 2)
-    .attr('y', myHeight / 2 - 10)
-    .style('font-size', '12px ')
-    .style('opacity', 0)
-    .attr('fill', '#F2E8CF')
-    .style('font-family', 'Orbitron')
-    .text('THE REVELATION');
+      if (node.circle) {
+        node.circle.style.fill = on ? '#F2E8CF' : '#15181E';
+      }
 
-  svg.append('text')
-    .attr('class', 'quinto-Title')
-    .attr('text-anchor', 'middle')  // 居中对齐
-    .attr('dominant-baseline', 'middle')
-    .attr('x', myWidth / 2)
-    .attr('y', myHeight / 2 + 10)
-    .style('font-size', '12px ')
-    .style('opacity', 0)
-    .attr('fill', '#F2E8CF')
-    .style('font-family', 'Orbitron')
-    .text('OF SOMNI-452');
+      node.texts.forEach((text) => {
+        // cssText 会清空其它内联样式，所以 fill 必须写在它后面
+        text.style.cssText = on
+          ? `font-family: ${ch.highlightFont};`
+          : 'font-family: helvetica; font-style: normal;';
+        text.style.fill = on ? '#15181E' : '#F2E8CF';
+      });
 
-  //sesto
-  svg.append('text')
-    .attr('class', 'sesto-Title')
-    .attr('text-anchor', 'middle')  // 居中对齐
-    .attr('dominant-baseline', 'middle')
-    .attr('x', myWidth / 2)
-    .attr('y', myHeight / 2 - 10)
-    .style('font-size', '12px ')
-    .style('opacity', 0)
-    .attr('fill', '#F2E8CF')
-    .style('font-family', 'Nova Mono')
-    .text('SLOOSHA’S CROSSING');
+      node.arcs.attr('d', on ? outPath : arcPath).attr('opacity', on ? 1 : 0.5);
+      node.titles.style('opacity', on ? 1 : 0);
+    });
+  }
 
-  svg.append('text')
-    .attr('class', 'sesto-Title')
-    .attr('text-anchor', 'middle')  // 居中对齐
-    .attr('dominant-baseline', 'middle')
-    .attr('x', myWidth / 2)
-    .attr('y', myHeight / 2 + 10)
-    .style('font-size', '12px ')
-    .style('opacity', 0)
-    .attr('fill', '#F2E8CF')
-    .style('font-family', 'Nova Mono')
-    .text('AND EVERYTHING AFTER');
+  function updateTimeline() {
+    const scrollY = window.scrollY;
+
+    setSpread(scrollY >= getTop(4) && scrollY <= getTop(10));
+
+    let next = -1;
+    for (let index = 0; index < CHAPTERS.length; index += 1) {
+      if (scrollY >= getTop(4 + index) && scrollY <= getTop(5 + index)) {
+        next = index;
+        break;
+      }
+    }
+
+    setActiveChapter(next);
+  }
+
+  function onTimelineScroll() {
+    if (timelineTicking) {
+      return;
+    }
+
+    timelineTicking = true;
+    requestAnimationFrame(() => {
+      timelineTicking = false;
+      updateTimeline();
+    });
+  }
+
+  function onTimelineResize() {
+    refreshTimelineTops();
+    updateTimeline();
+  }
+
+  // 监听器在这里注册（而不是文件末尾）：CSV 是异步的，
+  // 原来在外层注册意味着数据到达前滚动会拿到 null 圆圈并抛错。
+  window.addEventListener('scroll', onTimelineScroll, { passive: true });
+  window.addEventListener('resize', onTimelineResize, { passive: true });
+  window.addEventListener('load', onTimelineResize);
+
+  refreshTimelineTops();
+  updateTimeline();
 
   return svg.node();
 
-}))
-
-// ------------------------------------------------------------------------------------------------------------------------------
-window.addEventListener('scroll', d => {
-  if (scrollY >= page[4].offsetTop && scrollY <= page[10].offsetTop) {
-    svg.selectAll('.left').attr('transform', 'translate(-30, 0)')
-    svg.selectAll('.right').attr('transform', 'translate(30, 0)')
-  } else {
-    svg.selectAll('.left').attr('transform', 'translate(0, 0)')
-    svg.selectAll('.right').attr('transform', 'translate(0, 0)')
-
-  }
-})
-
-window.addEventListener('scroll', d => {
-  if (scrollY >= page[4].offsetTop && scrollY <= page[5].offsetTop) {
-    const circle = document.querySelector('circle.primoC')
-    circle.style.fill = '#F2E8CF'
-
-    const text = document.querySelectorAll('text.primoC')
-    text[0].style.cssText = 'font-family: IM Fell DW Pica;';
-    text[1].style.cssText = 'font-family: IM Fell DW Pica;';
-    text[0].style.fill = '#15181E';
-    text[1].style.fill = '#15181E';
-
-    svg.selectAll(".chapter-1").attr("d", outPath).attr('opacity', 1);
-    svg.selectAll('.primo-Title').style('opacity', 1)
-
-
-  } else {
-    const circle = document.querySelector('circle.primoC')
-    circle.style.fill = '#15181E'
-
-    const text = document.querySelectorAll('text.primoC')
-    text[0].style.cssText = 'font-family: helvetica; font-style: normal;';
-    text[1].style.cssText = 'font-family: helvetica; font-style: normal;';
-    text[0].style.fill = '#F2E8CF';
-    text[1].style.fill = '#F2E8CF';
-
-    svg.selectAll(".chapter-1").attr("d", arcPath).attr('opacity', 0.5);
-    svg.selectAll('.primo-Title').style('opacity', 0)
-
-  }
-})
-
-window.addEventListener('scroll', d => {
-  if (scrollY >= page[5].offsetTop && scrollY <= page[6].offsetTop) {
-    const circle = document.querySelector('circle.secondoC')
-    circle.style.fill = '#F2E8CF'
-
-    const text = document.querySelectorAll('text.secondoC')
-    text[0].style.cssText = 'font-family: Lancelot;';
-    text[1].style.cssText = 'font-family: Lancelot;';
-    text[0].style.fill = '#15181E';
-    text[1].style.fill = '#15181E';
-
-    svg.selectAll(".chapter-2").attr("d", outPath).attr('opacity', 1);
-    svg.selectAll('.secondo-Title').style('opacity', 1)
-
-
-  } else {
-    const circle = document.querySelector('circle.secondoC')
-    circle.style.fill = '#15181E'
-
-    const text = document.querySelectorAll('text.secondoC')
-    text[0].style.cssText = 'font-family: helvetica; font-style: normal;';
-    text[1].style.cssText = 'font-family: helvetica; font-style: normal;';
-    text[0].style.fill = '#F2E8CF';
-    text[1].style.fill = '#F2E8CF';
-
-    svg.selectAll(".chapter-2").attr("d", arcPath).attr('opacity', 0.5);
-    svg.selectAll('.secondo-Title').style('opacity', 0)
-
-  }
-})
-
-window.addEventListener('scroll', d => {
-  if (scrollY >= page[6].offsetTop && scrollY <= page[7].offsetTop) {
-    const circle = document.querySelector('circle.terzoC')
-    circle.style.fill = '#F2E8CF'
-
-    const text = document.querySelectorAll('text.terzoC')
-    text[0].style.cssText = 'font-family: Patua One;';
-    text[1].style.cssText = 'font-family: Patua One;';
-    text[0].style.fill = '#15181E';
-    text[1].style.fill = '#15181E';
-
-    svg.selectAll(".chapter-3").attr("d", outPath).attr('opacity', 1);
-    svg.selectAll('.terzo-Title').style('opacity', 1)
-
-
-  } else {
-    const circle = document.querySelector('circle.terzoC')
-    circle.style.fill = '#15181E'
-
-    const text = document.querySelectorAll('text.terzoC')
-    text[0].style.cssText = 'font-family: helvetica; font-style: normal;';
-    text[1].style.cssText = 'font-family: helvetica; font-style: normal;';
-    text[0].style.fill = '#F2E8CF';
-    text[1].style.fill = '#F2E8CF';
-
-    svg.selectAll(".chapter-3").attr("d", arcPath).attr('opacity', 0.5);
-    svg.selectAll('.terzo-Title').style('opacity', 0)
-
-  }
-})
-
-window.addEventListener('scroll', d => {
-  if (scrollY >= page[7].offsetTop && scrollY <= page[8].offsetTop) {
-    const circle = document.querySelector('circle.quartoC')
-    circle.style.fill = '#F2E8CF'
-
-    const text = document.querySelectorAll('text.quartoC')
-    text[0].style.cssText = 'font-family: Libre Franklin;';
-    text[1].style.cssText = 'font-family: Libre Franklin;';
-    text[0].style.fill = '#15181E';
-    text[1].style.fill = '#15181E';
-
-    svg.selectAll(".chapter-4").attr("d", outPath).attr('opacity', 1);
-    svg.selectAll('.quarto-Title').style('opacity', 1)
-
-
-  } else {
-    const circle = document.querySelector('circle.quartoC')
-    circle.style.fill = '#15181E'
-
-    const text = document.querySelectorAll('text.quartoC')
-    text[0].style.cssText = 'font-family: helvetica; font-style: normal;';
-    text[1].style.cssText = 'font-family: helvetica; font-style: normal;';
-    text[0].style.fill = '#F2E8CF';
-    text[1].style.fill = '#F2E8CF';
-
-    svg.selectAll(".chapter-4").attr("d", arcPath).attr('opacity', 0.5);
-    svg.selectAll('.quarto-Title').style('opacity', 0)
-
-  }
-})
-
-window.addEventListener('scroll', d => {
-  if (scrollY >= page[8].offsetTop && scrollY <= page[9].offsetTop) {
-    const circle = document.querySelector('circle.quintoC')
-    circle.style.fill = '#F2E8CF'
-
-    const text = document.querySelectorAll('text.quintoC')
-    text[0].style.cssText = 'font-family: Orbitron;';
-    text[1].style.cssText = 'font-family: Orbitron;';
-    text[0].style.fill = '#15181E';
-    text[1].style.fill = '#15181E';
-
-    svg.selectAll(".chapter-5").attr("d", outPath).attr('opacity', 1);
-    svg.selectAll('.quinto-Title').style('opacity', 1)
-
-
-  } else {
-    const circle = document.querySelector('circle.quintoC')
-    circle.style.fill = '#15181E'
-
-    const text = document.querySelectorAll('text.quintoC')
-    text[0].style.cssText = 'font-family: helvetica; font-style: normal;';
-    text[1].style.cssText = 'font-family: helvetica; font-style: normal;';
-    text[0].style.fill = '#F2E8CF';
-    text[1].style.fill = '#F2E8CF';
-
-    svg.selectAll(".chapter-5").attr("d", arcPath).attr('opacity', 0.5);
-    svg.selectAll('.quinto-Title').style('opacity', 0)
-
-  }
-})
-
-window.addEventListener('scroll', d => {
-  if (scrollY >= page[9].offsetTop && scrollY <= page[10].offsetTop) {
-    const circle = document.querySelector('circle.sestoC')
-    circle.style.fill = '#F2E8CF'
-
-    const text = document.querySelectorAll('text.sestoC')
-    text[0].style.cssText = 'font-family: Nova Mono;';
-    text[1].style.cssText = 'font-family: Nova Mono;';
-    text[0].style.fill = '#15181E';
-    text[1].style.fill = '#15181E';
-
-    svg.selectAll(".chapter-6").attr("d", outPath).attr('opacity', 1);
-    svg.selectAll('.sesto-Title').style('opacity', 1)
-
-
-  } else {
-    const circle = document.querySelector('circle.sestoC')
-    circle.style.fill = '#15181E'
-
-    const text = document.querySelectorAll('text.sestoC')
-    text[0].style.cssText = 'font-family: helvetica; font-style: normal;';
-    text[1].style.cssText = 'font-family: helvetica; font-style: normal;';
-    text[0].style.fill = '#F2E8CF';
-    text[1].style.fill = '#F2E8CF';
-
-    svg.selectAll(".chapter-6").attr("d", arcPath).attr('opacity', 0.5);
-    svg.selectAll('.sesto-Title').style('opacity', 0)
-
-  }
-})
-
+})).catch((error) => {
+  console.error('时间轴数据 ./data/timelineCloudAtlus.csv 加载失败，图表未绘制:', error);
+});

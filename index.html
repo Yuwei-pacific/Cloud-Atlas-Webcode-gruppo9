@@ -32,9 +32,15 @@
 
   <div class="desktop-content">
     <div class="videoBox">
-      <video autoplay id="myVideo" muted preload="auto">
-        <source src="./img/CloudAtlas.mp4">
+      <video autoplay id="myVideo" muted playsinline preload="auto">
+        <source src="./img/CloudAtlas.mp4" type="video/mp4">
       </video>
+
+      <!-- 开场暂停时淡入,提示用户滚动继续 -->
+      <div class="openingHint" id="openingHint" aria-hidden="true">
+        <span class="openingHint-text">scroll to continue</span>
+        <span class="openingHint-arrow"></span>
+      </div>
       <!-- <div class="bigtitle">
       <h1 class="head">Cloud Atlas</h1>
     </div> -->
@@ -203,7 +209,8 @@
     <p class="timeLine-Spiega">Scroll to explore the film’s eras and their interconnected progression</p>
 
     <div class="svgContainer">
-      <svg width="900" height="360" id="mainsvg" class="svgs" style='display: block; margin: 0 auto; scale: 1.5;'></svg>
+      <svg width="900" height="360" viewBox="0 0 900 360" id="mainsvg" class="svgs"
+        style='display: block; margin: 0 auto;'></svg>
     </div>
 
     <!-- <div class="part2title">

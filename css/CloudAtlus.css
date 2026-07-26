@@ -16,6 +16,21 @@ html {
   scroll-behavior: smooth;
 }
 
+/* 版面基准:1440 x 900。以下所有 vh 换算都以 900px 视口高为参照，
+   在该尺寸下数值与改造前的绝对 px 完全一致。 */
+:root {
+  --title-top: clamp(96px, 17.8vh, 210px);
+  /* 原 160px */
+  --subtitle-top: clamp(160px, 27.8vh, 320px);
+  /* 原 250px */
+  --stage-top: clamp(330px, 55.6vh, 640px);
+  /* 原 500px */
+  --cta-top: clamp(500px, 83.3vh, 960px);
+  /* 原 750px */
+  --hint-top: clamp(540px, 88.9vh, 1020px);
+  /* 原 800px */
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -34,21 +49,82 @@ body {
 
 div.videoBox {
   width: 100%;
-  height: 700px;
+  height: 100vh;
   background-color: #15181E;
   position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 0;
 }
 
 .videoBox video {
-  height: auto;
+  height: 100%;
   width: 100%;
-  /* position: fixed; */
-  /* top: 0;
-  left: 0 */
+  object-fit: cover;
+}
+
+/* 开场提示:视频停住等待时淡入 */
+.openingHint {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(48px, 9vh, 110px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  color: #F2E8CF;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 900ms ease;
+}
+
+.openingHint.visible {
+  opacity: .75;
+}
+
+.openingHint-text {
+  font-family: helvetica;
+  font-size: 13px;
+  font-weight: 100;
+  letter-spacing: .32em;
+  text-transform: uppercase;
+  text-indent: .32em;
+  /* 抵消末位字母的字距，保持视觉居中 */
+}
+
+.openingHint-arrow {
+  width: 11px;
+  height: 11px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg);
+  animation: openingHintBob 1.9s ease-in-out infinite;
+}
+
+@keyframes openingHintBob {
+
+  0%,
+  100% {
+    transform: rotate(45deg) translate(0, 0);
+    opacity: .55;
+  }
+
+  50% {
+    transform: rotate(45deg) translate(4px, 4px);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .openingHint-arrow {
+    animation: none;
+  }
 }
 
 .scrollSection {
-  height: 700px;
+  height: 100vh;
+  min-height: 560px;
   text-align: center;
   margin: auto;
 }
@@ -95,29 +171,35 @@ h1 {
 
 .future {
   position: fixed;
-  top: 160px;
+  top: var(--title-top);
   left: 50%;
   transform: translate(-50%, -50%);
-  font-size: 75.794px;
+  font-size: clamp(44px, 5.26vw, 75.794px);
   font-style: normal;
   font-weight: 400;
   /* 113.691px */
   letter-spacing: -1.743px;
+  white-space: nowrap;
   opacity: 0;
+  transition: opacity 1s;
+  z-index: 2;
 }
 
 
 .everyThing {
   position: fixed;
-  top: 250px;
+  top: var(--subtitle-top);
   left: 50%;
   transform: translate(-50%, -50%);
-  font-size: 37.897px;
+  font-size: clamp(24px, 2.63vw, 37.897px);
   font-style: normal;
   font-weight: 400;
   /* 56.845px */
   letter-spacing: -0.872px;
+  white-space: nowrap;
   opacity: 0;
+  transition: opacity 1s;
+  z-index: 2;
 }
 
 .text-slider {
@@ -126,17 +208,19 @@ h1 {
   cursor: pointer;
   display: block;
   position: fixed;
-  top: 500px;
+  top: var(--stage-top);
   left: 50%;
   transform: translate(-50%, -50%);
   overflow: hidden;
   text-align: center;
   font-size: 20px;
   /* background-color: #fff; */
-  height: 300px;
-  width: 700px;
-  line-height: 300px;
+  height: clamp(200px, 33vh, 300px);
+  width: min(700px, 90vw);
+  line-height: clamp(200px, 33vh, 300px);
   font-weight: 100;
+  transition: opacity 1s;
+  z-index: 2;
   /* border: 2px solid #F2E8CF; */
   /* border-radius: 20px; */
 
@@ -149,23 +233,34 @@ h1 {
   left: 50%;
   line-height: normal;
   display: inline-block;
-  width: 500px;
+  width: min(500px, 84vw);
   transform: translate(-50%, -50%);
-  transition: all .2s;
+  transition: left .2s;
 }
 
 .svgContainer {
   position: fixed;
-  top: 500px;
+  top: var(--stage-top);
   left: 50%;
   transform: translate(-50%, -50%);
   opacity: 0;
-  transition: all .2s;
+  transition: opacity 1s;
+  z-index: 2;
 }
 
+/* 时间轴 SVG:原来靠内联 scale:1.5 放大(1350x540),布局盒子仍是 900x360，
+   在 1280 窗口会横向溢出。改成由 viewBox + CSS 尺寸控制，同时受宽高双重约束。
+   150vh 来自 540/900 —— 保证高度始终占视口 60%，与基准版面一致。 */
+#mainsvg {
+  width: min(1350px, 94vw, 150vh);
+  height: auto;
+}
+
+/* 注意:原来写成 `.svgContainer svg text, circle, path`，
+   逗号后的 circle / path 是无作用域的全局选择器。这里补上作用域。 */
 .svgContainer svg text,
-circle,
-path {
+.svgContainer svg circle,
+.svgContainer svg path {
   transition: all .2s;
 
 }
@@ -185,25 +280,28 @@ path {
 
 .timelineTitle {
   position: fixed;
-  top: 160px;
+  top: var(--title-top);
   left: 50%;
   transform: translate(-50%, -50%);
-  font-size: 75.794px;
+  font-size: clamp(44px, 5.26vw, 75.794px);
   font-style: normal;
   font-weight: 400;
   font-family: 'Brand';
   /* 113.691px */
   letter-spacing: -1.743px;
+  white-space: nowrap;
   opacity: 0;
+  transition: opacity 1s;
+  z-index: 2;
 }
 
 .nuvolaTitle {
-  padding: 100px;
+  padding: clamp(40px, 11vh, 100px);
 }
 
 .nuvolaTitle h3 {
-  margin-top: 200px;
-  font-size: 75.794px;
+  margin-top: clamp(80px, 22vh, 200px);
+  font-size: clamp(44px, 5.26vw, 75.794px);
   font-style: normal;
   font-weight: 400;
   font-family: 'Brand';
@@ -212,14 +310,16 @@ path {
 }
 
 .nuvolaTitle p {
-  margin-top: 50px;
+  margin-top: clamp(24px, 5.5vh, 50px);
   font-size: 20px;
   font-weight: 100;
 }
 
+/* nuvola 图原始比例 1920x2160。容器高度按宽度推导，
+   避免图片在容器里上下留白（原来固定 1800px 只在 1600px 宽时刚好）。 */
 div.nuvola {
   position: relative;
-  height: 1800px;
+  height: min(112.5vw, 1800px);
   width: 100%;
 }
 
@@ -229,6 +329,7 @@ div.nuvola img {
   left: 0;
   width: 100%;
   height: 100%;
+  object-fit: contain;
   opacity: 0;
   transition: opacity 0.5s ease-in-out;
   /* 添加淡入淡出效果 */
@@ -277,25 +378,32 @@ div.part2 {
   top: 0;
   left: 0;
   /* opacity: 0; */
-  transition: all 1s;
+  pointer-events: none;
+  z-index: 1;
 }
 
+/* 插画是 16:9 内容图，用 contain 保证不裁掉画面里的人物 */
 div.part2 .webp {
   width: 100%;
+  height: 100%;
+  object-fit: contain;
   opacity: 0;
-  transition: all 1s;
+  transition: opacity 1s;
 
 }
 
 p.timeLine-Spiega {
   position: fixed;
   left: 50%;
-  top: 800px;
+  top: var(--hint-top);
   transform: translate(-50%, -50%);
   font-size: 20px;
   font-weight: 100;
+  text-align: center;
+  width: min(700px, 90vw);
   opacity: 0;
-  transition: all .2s;
+  transition: opacity 1s;
+  z-index: 2;
 }
 
 img.polimi-logo {
@@ -317,14 +425,20 @@ img.polimi-logo {
   background-color: #15181E;
   transform: translate(-50%, -50%);
   border: none;
-  top: 750px;
-  left: 150px;
+  top: var(--cta-top);
+  left: clamp(100px, 10.4vw, 220px);
   font-family: helvetica;
   font-weight: 100;
   color: #F2E8CF;
   cursor: pointer;
-  transition: all .3s;
+  transition: opacity .3s;
   opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+#nuvolaButton.visible {
+  pointer-events: auto;
 }
 
 button p {
@@ -342,9 +456,10 @@ button span {
 }
 
 /* ------------------------------------------ */
+/* 过渡已下放到各元素自己的基础规则里。
+   原来只在 .visible 上写 transition，导致淡入 1s、移除 class 时却是瞬间消失。 */
 .visible {
   opacity: 1 !important;
-  transition: all 1s;
   /* 添加透明度的过渡效果 */
 }
 
