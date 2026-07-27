@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { asset } from '../lib/asset.js';
 
 interface Props {
   title?: string;
@@ -26,7 +27,7 @@ const {
       href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica&family=Lancelot&family=Libre+Franklin&family=Nova+Mono&family=Orbitron&family=Patua+One&display=swap"
       rel="stylesheet"
     />
-    <link rel="icon" type="image/x-icon" href="/img/social_SoundCloud_cloud_7.ico" />
+    <link rel="icon" type="image/x-icon" href={asset('img/social_SoundCloud_cloud_7.ico')} />
     <script is:inline>
       // This timer is deliberately independent from the bundled application.
       // If a dependency or module fails, visitors still regain native scrolling.

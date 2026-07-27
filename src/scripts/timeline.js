@@ -1,4 +1,5 @@
 import * as d3 from 'd3';
+import { asset } from '../lib/asset.js';
 
 export function initTimeline(scenes) {
 const svg = d3.select('#mainsvg')
@@ -63,7 +64,9 @@ const CHAPTERS = [
 ];
 
 // 1. 绘制饼图
-return d3.csv('/data/timelineCloudAtlus.csv').then((data) => {
+// 走 asset():这是 public/ 下的文件，写死 '/data/…' 在子路径部署时会 404，
+// 而失败只表现为控制台一行错 + 整个 Film Timeline 章节空白，很难查。
+return d3.csv(asset('data/timelineCloudAtlus.csv')).then((data) => {
   // 声明颜色组
   const colorSet = [
     "#cddbb7",
@@ -320,7 +323,7 @@ return d3.csv('/data/timelineCloudAtlus.csv').then((data) => {
   };
 
 }).catch((error) => {
-  console.error('时间轴数据 /data/timelineCloudAtlus.csv 加载失败，图表未绘制:', error);
+  console.error(`时间轴数据 ${asset('data/timelineCloudAtlus.csv')} 加载失败，图表未绘制:`, error);
   return {
     update() {},
     destroy() {},

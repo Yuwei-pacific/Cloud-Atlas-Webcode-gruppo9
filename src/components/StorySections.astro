@@ -1,4 +1,6 @@
 ---
+import { asset } from '../lib/asset.js';
+
 const timelineScenes = Array.from({ length: 6 }, (_, index) => `timeline-ch${index + 1}`);
 const evolutionScenes = Array.from({ length: 10 }, (_, index) => `evolution-${index + 1}`);
 ---
@@ -22,14 +24,14 @@ const evolutionScenes = Array.from({ length: 10 }, (_, index) => `evolution-${in
 
   <figure class="nuvola" aria-labelledby="connections-caption">
     <img
-      src="/img/nuvola-senzatesto.svg"
+      src={asset('img/nuvola-senzatesto.svg')}
       alt="Character connections across the six stories shown without explanatory labels."
       class="senzatesto visible"
       width="1920"
       height="2160"
     />
     <img
-      src="/img/nuvola-contesto.svg"
+      src={asset('img/nuvola-contesto.svg')}
       alt="Character connections across the six stories with explanatory labels."
       class="contesto"
       width="1920"
@@ -53,7 +55,7 @@ const evolutionScenes = Array.from({ length: 10 }, (_, index) => `evolution-${in
   <section class="scrollSection" data-scene="evolution-end" aria-label="Character evolution conclusion"></section>
 
   <footer class="scrollSection finalPage" id="credits" data-scene="credits">
-    <img class="polimi-logo" src="/img/polimi-logo.svg" alt="Politecnico di Milano" width="150" height="150" loading="lazy" />
+    <img class="polimi-logo" src={asset('img/polimi-logo.svg')} alt="Politecnico di Milano" width="150" height="150" loading="lazy" />
     <p>
       Design della Comunicazione<br />
       Laboratorio di Computer Grafica C2<br />

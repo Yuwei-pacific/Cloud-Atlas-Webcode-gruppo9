@@ -1,6 +1,10 @@
+---
+import { asset } from '../lib/asset.js';
+---
+
 <div class="videoBox">
   <video autoplay id="myVideo" muted playsinline preload="auto">
-    <source src="/img/CloudAtlas.mp4" type="video/mp4" />
+    <source src={asset('img/CloudAtlas.mp4')} type="video/mp4" />
   </video>
 
   <div class="openingHint" id="openingHint" aria-hidden="true">

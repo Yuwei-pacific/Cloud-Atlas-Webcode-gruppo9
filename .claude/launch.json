@@ -1,6 +1,6 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "cloudatlas", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "4321"], "port": 4321 }
+    { "name": "ghpages-sim", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "4399", "--directory", "/private/tmp/claude-501/-Users-yuwei-Documents-GitHub-Cloud-Atlas-Webcode-gruppo9/548da5f6-b567-4297-9858-46de95e52bf2/scratchpad/ghpages"], "port": 4399 }
   ]
 }

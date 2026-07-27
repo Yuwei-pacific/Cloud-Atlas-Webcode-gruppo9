@@ -1,4 +1,6 @@
 ---
+import { asset } from '../lib/asset.js';
+
 const evolutionImages = Array.from({ length: 10 }, (_, index) => index + 1);
 ---
 
@@ -45,7 +47,7 @@ const evolutionImages = Array.from({ length: 10 }, (_, index) => index + 1);
   <div class="part2" aria-hidden="true">
     <img
       class="webp"
-      src={`/img/Part2x/p${index}@2x.webp`}
+      src={asset(`img/Part2x/p${index}@2x.webp`)}
       alt=""
       width="1920"
       height="1080"

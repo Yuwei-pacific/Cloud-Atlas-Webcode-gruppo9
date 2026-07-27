@@ -1,7 +1,10 @@
 /* font */
+/* 字体放在 src/assets/ 而不是 public/:CSS 里没法用 import.meta.env.BASE_URL，
+   写死 '/fonts/…' 在子路径部署时会 404。放进 src 后由 Vite 处理 ——
+   它会加哈希输出到 _astro/ 并自动带上 base 前缀。 */
 @font-face {
   font-family: 'Brand';
-  src: url('/fonts/Brand.ttf');
+  src: url('../assets/fonts/Brand.ttf');
   font-display: swap;
 }
 
