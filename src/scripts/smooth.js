@@ -1,3 +1,7 @@
+import Lenis from 'lenis';
+import Snap from 'lenis/snap';
+import 'lenis/dist/lenis.css';
+
 // Lenis 平滑滚动的适配层。
 //
 // 全站只有四处需要主动操作滚动(开场锁、开场解锁、导航跳转、进站回顶)，
@@ -7,24 +11,13 @@
 // 所以 window.scrollY 始终是真值 —— updateOpacity / updatePart2 /
 // updateTimeline 里那些 scrollY 阈值判断一行都不用改。
 //
-// Lenis 和 Snap 由 index.html 的模块入口导入后挂到 window 上。
-//
-// ⚠️ 不要改回 lenis.min.js / lenis-snap.min.js 那套浏览器全局版。
-// 两者都不是 IIFE 包裹的，压缩后的顶层辅助函数(t / e / i / s / n / o / r / a)
-// 会直接落到全局互相覆盖:snap 的 t(处理 sticky、递归走 offsetParent)
-// 会顶掉 lenis 的 t(clamp)，之后 new Lenis() 立刻抛
-// "Cannot read properties of undefined (reading 'offsetParent')"，整站滚动全废。
-// .mjs 版没有这个问题 —— 它们用 export，完全不碰全局。
+// Astro/Vite 将 Lenis 和 Snap 从 npm 依赖打包，不再依赖运行时 CDN 或全局变量。
 
-const CloudAtlasSmooth = (() => {
+export function createSmoothScroll() {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // CDN 没加载出来，或用户要求减少动效:退回原生滚动，对外接口保持一致
-  if (typeof Lenis === 'undefined' || prefersReducedMotion) {
-    if (typeof Lenis === 'undefined') {
-      console.warn('[smooth] Lenis 未加载，回退到原生滚动');
-    }
-
+  // 用户要求减少动效时退回原生滚动，对外接口保持一致。
+  if (prefersReducedMotion) {
     return {
       lenis: null,
       stop() {
@@ -57,7 +50,7 @@ const CloudAtlasSmooth = (() => {
   // 自由滚动，停下来之后吸附到最近的一屏。吸附点直接用 data-scene 的位置 ——
   // 每个 scene 本来就是一屏内容(六个时间轴章节、十张插画)，语义正好对上。
 
-  const snap = typeof Snap === 'undefined' ? null : new Snap(lenis, {
+  const snap = new Snap(lenis, {
     type: 'mandatory',
     // 停止滚动多久后开始吸附(ms)。太小会在减速途中打断，太大会显得迟钝。
     debounce: 260,
@@ -79,7 +72,9 @@ const CloudAtlasSmooth = (() => {
 
     const viewportH = window.innerHeight;
     const points = new Set(
-      Array.from(document.querySelectorAll('[data-scene]')).map((element) => element.offsetTop)
+      Array.from(document.querySelectorAll('[data-scene], [data-snap-point]')).map(
+        (element) => element.offsetTop
+      )
     );
 
     // scene 之间大多正好隔一屏，但 connections → evolution 中间夹着
@@ -141,4 +136,4 @@ const CloudAtlasSmooth = (() => {
       buildSnapPoints();
     },
   };
-})();
+}

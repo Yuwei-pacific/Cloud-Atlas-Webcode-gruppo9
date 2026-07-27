@@ -1,0 +1,60 @@
+---
+const evolutionImages = Array.from({ length: 10 }, (_, index) => index + 1);
+---
+
+<div class="firstTitle">
+  <h1 class="future" id="page-title">FUTURE. PRESENT. PAST.</h1>
+  <p class="everyThing">EVERYTHING IS CONNECTED</p>
+</div>
+
+<div class="text-slider" aria-live="polite">
+  <span><br />Directed by<br /><br />Lilly Wachowski<br />Tom Tykwer<br />Andy Wachowski</span>
+  <span>
+    The story is a time-shifting weave of six interlinking narratives set in different eras and places. A time
+    journey in which past, present and future merge: from the remote South Pacific of the nineteenth century to a
+    post-apocalyptic future. Action, romance and destiny intertwine dramatically through the story, showing how
+    human connections overcome the barriers of time and space.
+  </span>
+  <span>
+    The project gives life to the imaginary thread that connects the six stories, making it the key recurring
+    element throughout the website. The thread creates three representations of the film’s crucial aspects.
+  </span>
+</div>
+
+<h2 class="timelineTitle" id="timeline-title">Film Timeline</h2>
+<p class="timeLine-Spiega">Scroll to explore the film’s eras and their interconnected progression</p>
+
+<div class="svgContainer">
+  <svg
+    width="900"
+    height="360"
+    viewBox="0 0 900 360"
+    id="mainsvg"
+    class="svgs"
+    role="img"
+    aria-labelledby="timeline-svg-title timeline-svg-description"
+  >
+    <title id="timeline-svg-title">Cloud Atlas film timeline</title>
+    <desc id="timeline-svg-description">
+      Six interlinked narratives spanning 1849 to 2321. Scrolling highlights each narrative and its place in the film.
+    </desc>
+  </svg>
+</div>
+
+{evolutionImages.map((index) => (
+  <div class="part2" aria-hidden="true">
+    <img
+      class="webp"
+      src={`/img/Part2x/p${index}@2x.webp`}
+      alt=""
+      width="1920"
+      height="1080"
+      loading="lazy"
+    />
+  </div>
+))}
+
+<button id="nuvolaButton" type="button" aria-pressed="false">
+  <span class="nuvolaButton-main">Click here</span>
+  <span class="nuvolaButton-sub">to see more</span>
+</button>

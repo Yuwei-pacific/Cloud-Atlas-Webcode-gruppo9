@@ -1,5 +1,7 @@
-const svg = d3.select('#mainsvg')
+import * as d3 from 'd3';
 
+export function initTimeline(scenes) {
+const svg = d3.select('#mainsvg')
 // svg.attr() 返回字符串，先转成数字，后面所有算式都按数值走
 const myHeight = Number(svg.attr('height'));
 const myWidth = Number(svg.attr('width'));
@@ -38,19 +40,19 @@ const CHAPTERS = [
     key: 'terzo', slot: 3, side: 'left', chapter: '3',
     year: '1973', name: 'Luisa Rey',
     titleFont: "'Patua One', serif", highlightFont: 'Patua One',
-    title: ['HALF LIVES: THE FIRST', 'LUISA REY MISTERY'],
+    title: ['HALF LIVES: THE FIRST', 'LUISA REY MYSTERY'],
   },
   {
     key: 'quarto', slot: 6, side: 'right', chapter: '4',
     year: '2012', name: 'Timothy Cavendish',
     titleFont: 'Libre Franklin', highlightFont: 'Libre Franklin',
-    title: ['GHASTLY OREDEAL OF', 'TIMOTHY CAVENDISH'],
+    title: ['GHASTLY ORDEAL OF', 'TIMOTHY CAVENDISH'],
   },
   {
     key: 'quinto', slot: 7, side: 'right', chapter: '5',
-    year: '2144', name: 'SOMNI-452',
+    year: '2144', name: 'SONMI-451',
     titleFont: 'Orbitron', highlightFont: 'Orbitron',
-    title: ['THE REVELATION', 'OF SOMNI-452'],
+    title: ['THE REVELATION', 'OF SONMI-451'],
   },
   {
     key: 'sesto', slot: 8, side: 'right', chapter: '6',
@@ -61,7 +63,7 @@ const CHAPTERS = [
 ];
 
 // 1. 绘制饼图
-d3.csv('./data/timelineCloudAtlus.csv').then((data => {
+return d3.csv('/data/timelineCloudAtlus.csv').then((data) => {
   // 声明颜色组
   const colorSet = [
     "#cddbb7",
@@ -206,11 +208,11 @@ d3.csv('./data/timelineCloudAtlus.csv').then((data => {
   let isSpread = null;
 
   function refreshTimelineTops() {
-    CloudAtlasScenes.refresh();
+    scenes.refresh();
   }
 
   function getTop(name) {
-    return CloudAtlasScenes.top(name);
+    return scenes.top(name);
   }
 
   function setSpread(spread) {
@@ -263,14 +265,17 @@ d3.csv('./data/timelineCloudAtlus.csv').then((data => {
   // Lenis 写入原生滚动未必同步，那一刻读 window.scrollY 可能拿到旧值。
   function updateTimeline(scrollYOverride) {
     const scrollY = Number.isFinite(scrollYOverride) ? scrollYOverride : window.scrollY;
+    // Lenis can settle on a half-pixel (for example 3599.5 for a 3600px scene).
+    // A one-pixel tolerance keeps exact snap destinations inside their intended interval.
+    const position = scrollY + 1;
 
-    setSpread(scrollY >= getTop('timeline-ch1') && scrollY <= getTop('timeline-end'));
+    setSpread(position >= getTop('timeline-ch1') && position <= getTop('timeline-end') + 1);
 
     let next = -1;
     for (let index = 0; index < CHAPTERS.length; index += 1) {
       // 左闭右开。两端都闭的话，正好落在边界上时前一章会先命中并 break，
       // 平时滚动一闪而过看不出来，但锚点跳转是精确落点，会稳定错位一章。
-      if (scrollY >= getTop(CHAPTER_SCENES[index]) && scrollY < getTop(CHAPTER_SCENES[index + 1])) {
+      if (position >= getTop(CHAPTER_SCENES[index]) && position < getTop(CHAPTER_SCENES[index + 1])) {
         next = index;
         break;
       }
@@ -302,16 +307,23 @@ d3.csv('./data/timelineCloudAtlus.csv').then((data => {
   window.addEventListener('resize', onTimelineResize, { passive: true });
   window.addEventListener('load', onTimelineResize);
 
-  // 章节导航跳转时需要同步把时间轴切到目标状态。
-  // 平时走 onTimelineScroll 的 rAF 节流会晚一帧，那一帧里过渡已经恢复，
-  // 图表就会在遮罩淡开后补播离场动画。
-  window.CloudAtlasTimeline = { update: updateTimeline };
-
   refreshTimelineTops();
   updateTimeline();
 
-  return svg.node();
+  return {
+    update: updateTimeline,
+    destroy() {
+      window.removeEventListener('scroll', onTimelineScroll);
+      window.removeEventListener('resize', onTimelineResize);
+      window.removeEventListener('load', onTimelineResize);
+    },
+  };
 
-})).catch((error) => {
-  console.error('时间轴数据 ./data/timelineCloudAtlus.csv 加载失败，图表未绘制:', error);
+}).catch((error) => {
+  console.error('时间轴数据 /data/timelineCloudAtlus.csv 加载失败，图表未绘制:', error);
+  return {
+    update() {},
+    destroy() {},
+  };
 });
+}

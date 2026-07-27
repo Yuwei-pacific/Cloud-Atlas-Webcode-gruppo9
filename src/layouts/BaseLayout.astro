@@ -1,0 +1,50 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Cloud Atlas',
+  description = 'An interactive exploration of the timelines, characters, and connections in Cloud Atlas.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" class="is-booting">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#15181e" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica&family=Lancelot&family=Libre+Franklin&family=Nova+Mono&family=Orbitron&family=Patua+One&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/x-icon" href="/img/social_SoundCloud_cloud_7.ico" />
+    <script is:inline>
+      // This timer is deliberately independent from the bundled application.
+      // If a dependency or module fails, visitors still regain native scrolling.
+      window.__cloudAtlasBootFallback = window.setTimeout(() => {
+        document.documentElement.classList.remove('is-booting');
+        document.body.style.overflow = '';
+      }, 12000);
+    </script>
+    <noscript>
+      <style>
+        html.is-booting body { overflow: auto; }
+        .videoBox { display: none; }
+        .sceneNav { opacity: 1; pointer-events: auto; }
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <a class="skipLink" href="#main-content">Skip to main content</a>
+    <slot />
+  </body>
+</html>

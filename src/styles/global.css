@@ -1,7 +1,8 @@
 /* font */
 @font-face {
   font-family: 'Brand';
-  src: url('../fonts/Brand.ttf')
+  src: url('/fonts/Brand.ttf');
+  font-display: swap;
 }
 
 
@@ -17,9 +18,10 @@
    lenis@1.3 的自带样式并不包含 scroll-behavior 覆盖，得自己保证。 */
 html {
   scroll-behavior: auto;
+  color-scheme: dark;
 }
 
-/* 模块脚本执行前的空窗期锁。见 index.html 上 <html class="is-booting"> 的注释。 */
+/* 模块脚本执行前的空窗期锁。见 BaseLayout.astro 上 <html class="is-booting">。 */
 .is-booting body {
   overflow: hidden;
 }
@@ -53,6 +55,34 @@ body {
   background-color: #15181E;
   color: #F2E8CF;
   font-family: helvetica;
+}
+
+.skipLink {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 10001;
+  padding: 10px 14px;
+  color: #15181E;
+  background: #F2E8CF;
+  transform: translateY(-160%);
+  transition: transform 180ms ease;
+}
+
+.skipLink:focus-visible {
+  transform: translateY(0);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 div.videoBox {
@@ -368,7 +398,11 @@ h1 {
 .svgContainer svg text,
 .svgContainer svg circle,
 .svgContainer svg path {
-  transition: all .2s;
+  transition:
+    opacity .2s,
+    transform .2s,
+    fill .2s,
+    d .2s;
 
 }
 
@@ -406,7 +440,7 @@ h1 {
   padding: clamp(40px, 11vh, 100px);
 }
 
-.nuvolaTitle h3 {
+.nuvolaTitle h2 {
   margin-top: clamp(80px, 22vh, 200px);
   font-size: clamp(44px, 5.26vw, 75.794px);
   font-style: normal;
@@ -424,13 +458,13 @@ h1 {
 
 /* nuvola 图原始比例 1920x2160。容器高度按宽度推导，
    避免图片在容器里上下留白（原来固定 1800px 只在 1600px 宽时刚好）。 */
-div.nuvola {
+.nuvola {
   position: relative;
   height: min(112.5vw, 1800px);
   width: 100%;
 }
 
-div.nuvola img {
+.nuvola img {
   position: absolute;
   top: 0;
   left: 0;
@@ -451,7 +485,7 @@ div.nuvola img {
   /* transform: translate(-50%, -50%); */
   text-align: center;
   opacity: 0;
-  transition: all .2s;
+  transition: opacity .2s;
 }
 
 .part2title h3 {
@@ -480,7 +514,6 @@ div.part2 {
   width: 100%;
   height: 100vh;
   /* background-color: #fff; */
-  /* background-image: url(../img/Part2x/sfondo@2x.webp); */
   position: fixed;
   top: 0;
   left: 0;
@@ -557,18 +590,28 @@ img.polimi-logo {
   pointer-events: auto;
 }
 
-button p {
+.nuvolaButton-main {
   display: inline-block;
   font-size: 30px;
   text-decoration: underline;
   line-height: 40px;
 }
 
-button span {
-  display: inline-block;
+.nuvolaButton-sub {
+  display: block;
   margin-top: -10px;
   font-size: 20px;
   text-decoration: none;
+}
+
+#nuvolaButton:hover,
+#nuvolaButton:focus-visible {
+  color: #fff;
+}
+
+#nuvolaButton:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 8px;
 }
 
 /* ------------------------------------------ */
@@ -629,5 +672,16 @@ button span {
 
   .desktop-content {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

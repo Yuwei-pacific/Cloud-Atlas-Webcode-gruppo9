@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import OpeningVideo from '../components/OpeningVideo.astro';
+import SceneNavigation from '../components/SceneNavigation.astro';
+import StoryOverlays from '../components/StoryOverlays.astro';
+import StorySections from '../components/StorySections.astro';
+---
+
+<BaseLayout>
+  <div class="mobile-warning">
+    <div class="mobile-warning-content">
+      <h1>Cloud Atlas</h1>
+      <p class="mobile-warning-sub">Please view this website on a desktop for the best experience.</p>
+    </div>
+  </div>
+
+  <div class="desktop-content">
+    <div class="jumpVeil" id="jumpVeil" aria-hidden="true"></div>
+    <SceneNavigation />
+    <OpeningVideo />
+    <StorySections />
+    <StoryOverlays />
+  </div>
+
+  <script>
+    import '../scripts/main.js';
+  </script>
+</BaseLayout>

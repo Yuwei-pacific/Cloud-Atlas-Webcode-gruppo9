@@ -1,0 +1,72 @@
+---
+const timelineScenes = Array.from({ length: 6 }, (_, index) => `timeline-ch${index + 1}`);
+const evolutionScenes = Array.from({ length: 10 }, (_, index) => `evolution-${index + 1}`);
+---
+
+<main id="main-content">
+  <section class="scrollSection" id="opening" data-scene="intro" aria-labelledby="page-title"></section>
+  <section class="scrollSection" data-scene="synopsis-1" aria-label="Film synopsis"></section>
+  <section class="scrollSection" data-scene="synopsis-2" aria-label="Project concept"></section>
+
+  <section class="scrollSection" id="timeline" data-scene="timeline-intro" aria-labelledby="timeline-title"></section>
+  {timelineScenes.map((scene) => <section class="scrollSection" data-scene={scene} aria-label="Timeline chapter"></section>)}
+  <section class="scrollSection" data-scene="timeline-end" aria-label="Timeline conclusion"></section>
+
+  <section class="scrollSection nuvolaTitle" id="connections" data-scene="connections">
+    <h2>Characters’ Connections</h2>
+    <p>
+      Scroll to unveil the ties between characters in each story,<br />
+      as the imaginary thread weaves them together across time and space.
+    </p>
+  </section>
+
+  <figure class="nuvola" aria-labelledby="connections-caption" data-snap-point>
+    <img
+      src="/img/nuvola-senzatesto.svg"
+      alt="Character connections across the six stories shown without explanatory labels."
+      class="senzatesto visible"
+      width="1920"
+      height="2160"
+    />
+    <img
+      src="/img/nuvola-contesto.svg"
+      alt="Character connections across the six stories with explanatory labels."
+      class="contesto"
+      width="1920"
+      height="2160"
+    />
+    <figcaption id="connections-caption" class="srOnly">
+      Two views reveal how characters and stories connect across time and space.
+    </figcaption>
+  </figure>
+
+  <section class="scrollSection nuvolaTitle" id="evolution" data-scene="evolution">
+    <h2>Characters’ Evolution</h2>
+    <p>
+      The main actors’ portrayal of multiple roles in the film<br />
+      highlights the theme of reincarnation and the interconnectedness of individuals across time and space.<br /><br />
+      Scroll to witness the evolving characters as their actions and consequences transcend time.
+    </p>
+  </section>
+
+  {evolutionScenes.map((scene) => <section class="scrollSection" data-scene={scene} aria-label="Character evolution scene"></section>)}
+  <section class="scrollSection" data-scene="evolution-end" aria-label="Character evolution conclusion"></section>
+
+  <footer class="scrollSection finalPage" id="credits" data-scene="credits">
+    <img class="polimi-logo" src="/img/polimi-logo.svg" alt="Politecnico di Milano" width="150" height="150" loading="lazy" />
+    <p>
+      Design della Comunicazione<br />
+      Laboratorio di Computer Grafica C2<br />
+      A.A. 2023–2024
+    </p>
+    <p>
+      Marta Brighel<br />
+      Andrea Calò<br />
+      Laura Collaviti<br />
+      Matilde Feroldi<br />
+      Yuwei Li<br />
+      Caterina Marinelli<br />
+      Alice Ragazzo
+    </p>
+  </footer>
+</main>

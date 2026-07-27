@@ -1,3 +1,10 @@
+import { createSceneRegistry } from './scenes.js';
+import { createSmoothScroll } from './smooth.js';
+import { initTimeline } from './timeline.js';
+
+const CloudAtlasScenes = createSceneRegistry();
+const CloudAtlasSmooth = createSmoothScroll();
+
 const page = document.querySelectorAll('.scrollSection');
 const sections = Array.from(page);
 const everyThing = document.querySelector('.everyThing');
@@ -15,6 +22,7 @@ const sceneNav = document.querySelector('#sceneNav');
 const sceneNavDots = Array.from(document.querySelectorAll('.sceneNav-dot'));
 const jumpVeil = document.querySelector('#jumpVeil');
 const desktopContent = document.querySelector('.desktop-content');
+const connectionsGraphic = document.querySelector('.nuvola');
 
 const JUMP_VEIL_FADE_MS = 420;   // 与 CSS .jumpVeil.fading 的过渡时长一致
 const JUMP_VEIL_TOTAL_MS = JUMP_VEIL_FADE_MS + 280;
@@ -25,6 +33,12 @@ let latestScrollY = 0;
 let ticking = false;
 let scrollEffectsEnabled = false;
 let textIndex = 0;
+let CloudAtlasTimeline = null;
+
+initTimeline(CloudAtlasScenes).then((controller) => {
+  CloudAtlasTimeline = controller;
+  controller.update(latestScrollY);
+});
 
 // 位置查询统一走 scenes.js，按 data-scene 名字而不是位置序号
 function cacheSectionTops() {
@@ -37,7 +51,7 @@ function sceneTop(name) {
 
 
 
-window.onload = function () {
+function initializeLoadedLayout() {
   part1Svg.classList.remove('visible')
   timelineTitle.classList.remove('visible')
   timeLineSpiega.classList.remove('visible')
@@ -47,7 +61,13 @@ window.onload = function () {
   if (!jumpToHash(window.location.hash)) {
     CloudAtlasSmooth.jumpTo(0);
   }
-};
+}
+
+if (document.readyState === 'complete') {
+  initializeLoadedLayout();
+} else {
+  window.addEventListener('load', initializeLoadedLayout, { once: true });
+}
 
 everyThing.classList.remove('visible');
 future.classList.remove('visible');
@@ -144,6 +164,7 @@ function finishOpening() {
   openingFinished = true;
   openingResumed = true;
   clearTimeout(openingFallbackTimer);
+  clearTimeout(window.__cloudAtlasBootFallback);
   disarmIntentListeners();
   video.removeEventListener('timeupdate', onOpeningTimeUpdate);
   setOpeningHint(false);
@@ -158,7 +179,7 @@ function finishOpening() {
   // 这里直接淡出，之后不再出现(updatePart2 不再管它)。
   videoBox.style.opacity = '0';
 
-  // 摘掉模块延迟期间的 CSS 兜底锁(见 index.html 的 is-booting)
+  // 摘掉模块延迟期间的 CSS 兜底锁（见 BaseLayout.astro 的 is-booting）
   document.documentElement.classList.remove('is-booting');
   CloudAtlasSmooth.start();
   // 开场期间文档一直是锁住的，Lenis 记录的尺寸可能是那时的，重新量一次
@@ -246,10 +267,13 @@ function updatePart2(scrollY) {
   // 换成视口相对量:nuvola 图的可视区间 = connections 之后一屏 ~ evolution 之前一屏。
   const viewportH = window.innerHeight;
 
-  if (btnNuvola) {
+  if (btnNuvola && connectionsGraphic) {
+    const graphicStart = connectionsGraphic.offsetTop;
+    const graphicEnd = graphicStart + connectionsGraphic.offsetHeight - Math.min(viewportH * 0.25, 200);
+
     btnNuvola.classList.toggle(
       'visible',
-      scrollY >= sceneTop('connections') + viewportH && scrollY <= sceneTop('evolution') - viewportH
+      scrollY >= graphicStart && scrollY <= graphicEnd
     )
   }
 
@@ -346,7 +370,7 @@ function jumpToScene(name, updateHash) {
   handleScroll();
   // 时间轴平时靠自己的 rAF 更新，会晚一帧;这里同步切，
   // 保证遮罩淡开时它已经是目标状态，不会补播离场动画。
-  window.CloudAtlasTimeline?.update(top);
+  CloudAtlasTimeline?.update(top);
   updateSceneNav(top);
 
   if (veiled) {
@@ -391,6 +415,11 @@ function updateSceneNav(scrollY) {
 
   sceneNavDots.forEach((dot, index) => {
     dot.classList.toggle('active', index === activeIndex);
+    if (index === activeIndex) {
+      dot.setAttribute('aria-current', 'location');
+    } else {
+      dot.removeAttribute('aria-current');
+    }
   });
 }
 
@@ -435,21 +464,17 @@ window.addEventListener('resize', () => {
 
 // ------------------
 
-document.addEventListener('DOMContentLoaded', function () {
-  // 获取图片元素
-  const image1 = document.querySelector('.senzatesto');
-  const image2 = document.querySelector('.contesto');
+const image1 = document.querySelector('.senzatesto');
+const image2 = document.querySelector('.contesto');
 
-  if (btnNuvola) {
-    btnNuvola.addEventListener('click', (d) => {
-      d.preventDefault()
-      image1.classList.toggle('visible');
-      image2.classList.toggle('visible');
-    })
-  }
-})
-
-
+if (btnNuvola && image1 && image2) {
+  btnNuvola.addEventListener('click', () => {
+    const showContext = !image2.classList.contains('visible');
+    image1.classList.toggle('visible', !showContext);
+    image2.classList.toggle('visible', showContext);
+    btnNuvola.setAttribute('aria-pressed', String(showContext));
+  });
+}
 
 
 

@@ -6,7 +6,7 @@
 //
 // 现在:每个 .scrollSection 带 data-scene 名字，全部按名字引用。
 
-const CloudAtlasScenes = (() => {
+export function createSceneRegistry() {
   let tops = {};
   let names = [];
 
@@ -62,4 +62,4 @@ const CloudAtlasScenes = (() => {
       return names;
     },
   };
-})();
+}
