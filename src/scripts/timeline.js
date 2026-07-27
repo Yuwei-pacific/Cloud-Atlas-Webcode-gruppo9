@@ -265,8 +265,8 @@ return d3.csv('/data/timelineCloudAtlus.csv').then((data) => {
   // Lenis 写入原生滚动未必同步，那一刻读 window.scrollY 可能拿到旧值。
   function updateTimeline(scrollYOverride) {
     const scrollY = Number.isFinite(scrollYOverride) ? scrollYOverride : window.scrollY;
-    // Lenis can settle on a half-pixel (for example 3599.5 for a 3600px scene).
-    // A one-pixel tolerance keeps exact snap destinations inside their intended interval.
+    // Smooth scrolling can settle on a fractional pixel near a scene boundary.
+    // A one-pixel tolerance keeps that position inside its intended interval.
     const position = scrollY + 1;
 
     setSpread(position >= getTop('timeline-ch1') && position <= getTop('timeline-end') + 1);
