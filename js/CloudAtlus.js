@@ -45,7 +45,7 @@ window.onload = function () {
 
   // 带 #timeline 之类的 hash 进站时直达该章节，否则回到顶部
   if (!jumpToHash(window.location.hash)) {
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    CloudAtlasSmooth.jumpTo(0);
   }
 };
 
@@ -158,7 +158,11 @@ function finishOpening() {
   // 这里直接淡出，之后不再出现(updatePart2 不再管它)。
   videoBox.style.opacity = '0';
 
-  document.body.style.overflow = '';
+  // 摘掉模块延迟期间的 CSS 兜底锁(见 index.html 的 is-booting)
+  document.documentElement.classList.remove('is-booting');
+  CloudAtlasSmooth.start();
+  // 开场期间文档一直是锁住的，Lenis 记录的尺寸可能是那时的，重新量一次
+  CloudAtlasSmooth.resize();
   scrollEffectsEnabled = true;
   cacheSectionTops();
   latestScrollY = window.scrollY;
@@ -166,7 +170,7 @@ function finishOpening() {
   sceneNav?.classList.add('visible');
 }
 
-document.body.style.overflow = 'hidden';
+CloudAtlasSmooth.stop();
 video.addEventListener('timeupdate', onOpeningTimeUpdate);
 video.addEventListener('ended', finishOpening);
 video.addEventListener('error', finishOpening);
@@ -263,7 +267,11 @@ function updatePart2(scrollY) {
       : sceneTop(EVOLUTION_SCENES[i]);
     const end = sceneTop(EVOLUTION_SCENES[i + 1]);
 
-    if (scrollY >= start && scrollY <= end) {
+    // 左闭右开，理由同 timeline.js:锚点跳转会精确落在边界上，
+    // 两端都闭时会稳定显示前一张图。最后一张用 <= 收尾。
+    const isLast = i === part2Images.length - 1;
+
+    if (scrollY >= start && (isLast ? scrollY <= end : scrollY < end)) {
       activeIndex = i;
       break;
     }
@@ -327,14 +335,19 @@ function jumpToScene(name, updateHash) {
   }
 
   const veiled = beginJump();
+  const top = CloudAtlasScenes.top(name);
 
-  window.scrollTo({ top: CloudAtlasScenes.top(name), behavior: 'instant' });
-  latestScrollY = window.scrollY;
+  CloudAtlasSmooth.jumpTo(top);
+
+  // 一律用目标值往下算，不读回 window.scrollY:
+  // Lenis 对原生滚动位置的写入未必是同步的，读回来可能还是跳转前的旧值，
+  // 那一帧就会按错误的位置算可见状态。
+  latestScrollY = top;
   handleScroll();
   // 时间轴平时靠自己的 rAF 更新，会晚一帧;这里同步切，
   // 保证遮罩淡开时它已经是目标状态，不会补播离场动画。
-  window.CloudAtlasTimeline?.update();
-  updateSceneNav(latestScrollY);
+  window.CloudAtlasTimeline?.update(top);
+  updateSceneNav(top);
 
   if (veiled) {
     endJump();

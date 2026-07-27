@@ -12,8 +12,16 @@
 /* font-family: 'Patua One', serif;  */
 /* font-family: 'Libre Franklin', sans-serif; */
 /* font-family: 'Orbitron', sans-serif; */
+/* 注意:这里原来是 scroll-behavior: smooth，接入 Lenis 后必须去掉。
+   两者会各自跑一套滚动动画互相抢，表现为跳转时来回拉扯。
+   lenis@1.3 的自带样式并不包含 scroll-behavior 覆盖，得自己保证。 */
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
+}
+
+/* 模块脚本执行前的空窗期锁。见 index.html 上 <html class="is-booting"> 的注释。 */
+.is-booting body {
+  overflow: hidden;
 }
 
 /* 版面基准:1440 x 900。以下所有 vh 换算都以 900px 视口高为参照，

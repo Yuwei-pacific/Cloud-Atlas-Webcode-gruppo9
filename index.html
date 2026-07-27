@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="en">
+<!-- is-booting:模块脚本一律延迟执行，在它跑起来之前页面是可以滚的。
+     先用 CSS 锁住，finishOpening 时连同 Lenis 的锁一起解除。 -->
+<html lang="en" class="is-booting">
 
 <head>
   <meta charset="UTF-8">
@@ -16,9 +18,14 @@
   <!-- font-family: 'Libre Franklin', sans-serif; -->
   <!-- font-family: 'Orbitron', sans-serif; -->
   <!-- font-family: 'Nova Mono', monospace; -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.css">
   <link rel="stylesheet" href="./css/CloudAtlus.css">
   <link rel="icon" type="image/x-icon" href="./img/social_SoundCloud_cloud_7.ico">
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <!-- Lenis 与 snap 走 ESM，入口在 body 末尾。
+       不要改回 lenis.min.js / lenis-snap.min.js 那套浏览器全局版:
+       两者都不是 IIFE 包裹的，压缩后的顶层辅助函数(t/e/i/s/n/o/r/a)
+       会落到全局互相覆盖，同时加载会让 new Lenis() 直接抛错、整站不能滚。 -->
 </head>
 
 <body>
@@ -282,9 +289,26 @@
 
 
 
-    <script src="./js/scenes.js"></script>
-    <script src="./js/timeline.js"></script>
-    <script src="./js/CloudAtlus.js"></script>
+    <!-- 模块入口。用 ESM 而不是浏览器全局版，是为了让 lenis 和 lenis-snap
+         各自待在模块作用域里，不再互相覆盖全局(原因见 head 里的注释)。
+         四个项目脚本仍是普通脚本、靠全局互相引用，所以要按顺序注入。 -->
+    <script type="module">
+      import Lenis from 'https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.mjs';
+      import Snap from 'https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis-snap.mjs';
+
+      window.Lenis = Lenis;
+      window.Snap = Snap;
+
+      for (const src of ['./js/smooth.js', './js/scenes.js', './js/timeline.js', './js/CloudAtlus.js']) {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = src;
+          script.onload = resolve;
+          script.onerror = () => reject(new Error(`加载失败: ${src}`));
+          document.body.appendChild(script);
+        });
+      }
+    </script>
     <!-- <script src="./fonts/imfeel.ttf"></script> -->
   </div>
 </body>

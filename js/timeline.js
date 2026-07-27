@@ -259,14 +259,18 @@ d3.csv('./data/timelineCloudAtlus.csv').then((data => {
     'timeline-end',
   ];
 
-  function updateTimeline() {
-    const scrollY = window.scrollY;
+  // scrollYOverride:导航跳转时由调用方传入目标位置。
+  // Lenis 写入原生滚动未必同步，那一刻读 window.scrollY 可能拿到旧值。
+  function updateTimeline(scrollYOverride) {
+    const scrollY = Number.isFinite(scrollYOverride) ? scrollYOverride : window.scrollY;
 
     setSpread(scrollY >= getTop('timeline-ch1') && scrollY <= getTop('timeline-end'));
 
     let next = -1;
     for (let index = 0; index < CHAPTERS.length; index += 1) {
-      if (scrollY >= getTop(CHAPTER_SCENES[index]) && scrollY <= getTop(CHAPTER_SCENES[index + 1])) {
+      // 左闭右开。两端都闭的话，正好落在边界上时前一章会先命中并 break，
+      // 平时滚动一闪而过看不出来，但锚点跳转是精确落点，会稳定错位一章。
+      if (scrollY >= getTop(CHAPTER_SCENES[index]) && scrollY < getTop(CHAPTER_SCENES[index + 1])) {
         next = index;
         break;
       }
