@@ -2,6 +2,8 @@
 
 An interactive, scroll-driven exploration of the timelines, character connections, and recurring roles in *Cloud Atlas*. The production site is built with Astro and Vite, with D3 for the film timeline and Lenis for smooth scrolling.
 
+[Cloud Atlas design case study ↗](https://www.yuweidesign.com/en/projects/cloud-atlas) — how 192 hand-logged scenes became six circular timelines, a character network and a map of recurring actors.
+
 ## Requirements
 
 - Node.js 22.12 or newer
